@@ -1,8 +1,7 @@
 import type { APIRoute } from 'astro';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import DOMPurify from 'isomorphic-dompurify';
+import couplesData from '../../data/couples.json';
 import { requireSupabaseAdmin } from '../../lib/supabase';
+import { sanitizeText } from '../../lib/sanitize-text';
 import { secureLogger } from '../../lib/secure-logger.js';
 
 export const prerender = false;
@@ -48,23 +47,12 @@ function json(data: unknown, status = 200): Response {
 }
 
 function sanitize(raw: string): string {
-    return DOMPurify.sanitize(raw, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] }).trim();
+    return sanitizeText(raw);
 }
 
-/* ─── Load couples data ───────────────────────────── */
-async function loadCouples() {
-    const filePath = path.join(process.cwd(), 'src', 'data', 'couples.json');
-    const raw = await readFile(filePath, 'utf-8');
-    return JSON.parse(raw).couples as Array<{
-        slug: string;
-        names: string;
-        uploadToken: string;
-        [k: string]: unknown;
-    }>;
-}
-
-function findCoupleByToken(couples: Awaited<ReturnType<typeof loadCouples>>, token: string) {
-    return couples.find((c) => c.uploadToken === token) ?? null;
+/* ─── Couples data (inclus în bundle la build, ca în /upload/[token]/) ─── */
+function findCoupleByToken(token: string) {
+    return couplesData.couples.find((c) => c.uploadToken === token) ?? null;
 }
 
 /* ─── POST handler ────────────────────────────────── */
@@ -87,14 +75,7 @@ export const POST: APIRoute = async ({ request }) => {
         return json({ error: 'Token lipsă.' }, 400);
     }
 
-    let couples;
-    try {
-        couples = await loadCouples();
-    } catch {
-        return json({ error: 'Eroare server: nu pot citi datele.' }, 500);
-    }
-
-    const couple = findCoupleByToken(couples, token);
+    const couple = findCoupleByToken(token);
     if (!couple) {
         return json({ error: 'Token invalid sau expirat.' }, 403);
     }

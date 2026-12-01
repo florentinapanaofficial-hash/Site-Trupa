@@ -1,3 +1,67 @@
+## 📝 01 dec 2026 — Comutare live: www.florentinapanaofficial.ro servit de Cloudflare Workers
+
+### Obiectiv
+Primul deploy al worker-ului `site-trupa` cu secretele de producție și verificarea live, cu Railway încă pornit ca plasă de siguranță.
+
+### Modificări
+- Deploy din acest PC (Wrangler OAuth): versiunea `8f9f2071-5933-481a-bf72-f64dc3b1d8e0`, 266 asset-uri, ruta `www.florentinapanaofficial.ro/*`. 10 secrete runtime urcate cu `--secrets-file` (`secret_text`) dintr-un JSON temporar filtrat din `D:\secrete-cloudflare.env`, șters imediat după deploy; `CLOUDFLARE_API_TOKEN` și variabilele de build nu au ajuns în Worker, iar `CLOUDFLARE_REPLAY_VIDEO_UID` gol a fost omis.
+- Build identic cu producția Railway: `PUBLIC_SITE_URL`, `PUBLIC_GA4_ID`, `PUBLIC_GTM_ID`, `PUBLIC_ABOUT_MONTAGE_CLOUDFLARE_UID`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (într-un `.env.production` temporar, șters după build). Excluse intenționat `PUBLIC_SUPABASE_*` (ar activa like-urile live de pe `/live/`, dezactivate acum în producție) și `GOOGLE_PLACES_*` (recenziile Google, inactive în producție) — decizia îi aparține lui Claudiu.
+- `src/lib/supabase.ts`: valoarea runtime (`process.env`, secretele Worker-ului) are acum prioritate față de cea inlinată de Astro la build. Fără schimbare, smoke testul din CI ar fi folosit Supabase-ul real și ar fi blocat deploy-urile. Verificat că Astro inlinează doar `PUBLIC_*`, `SUPABASE_URL` și cheia anon, fără chei private din `.env`.
+- README: redirectul apex → www există deja ca regulă în zona Cloudflare; pași exacți pentru tokenul GitHub.
+
+### Validări
+- Înainte: build-ul de producție față de site-ul servit de Railway — 61/64 pagini identice după normalizare; restul explicate (runtime Server Islands din Astro 7.4, CRLF într-un comentariu HTML, ordinea pozelor din `/galerie-foto/`, sortate după data fișierelor pe PC). `npm run seo:audit`: 65 pagini, 0 FAIL / 0 WARN (articolul Supabase în plus, ca în producție). `npm run test:worker` pe acest build: 9/9 + dry-run. `npm test` 108/108.
+- După deploy, live: fără headere `x-railway-*`; **64/64 pagini identice octet cu octet** cu build-ul publicat (în afara scriptului de detecție a boților injectat de Cloudflare, prezent și înainte). `/despre` → 307, upload 410, live-status cu customer code, date rezervate (2), contoare, comentarii, admin 401, `/shorts/` cu 2 clipuri din playlist, Server Island cu contor real, redirecturi 301, sitemap, robots, 404. Asset-uri: `/_astro/*` 1 an immutable, `/images/*` 1 an, CORP cross-origin.
+- `wrangler tail`: 0 excepții; CPU la cald 3–7 ms pe `/shorts/` (22 ms la pornirea la rece); `/api/live-status/` ~1,6 s când interoghează Stream (timeout intern 1,8 s, logică moștenită).
+- Domeniu: apex și `http://florentinapanaofficial.ro` → 301 direct la `https://www…` prin regulă de zonă, fără Railway. `http://www…` → apex → www (2 pași; Always Use HTTPS pare dezactivat).
+- Fără date GSC noi; URL-urile, metadata și JSON-LD sunt identice cu producția.
+
+### Riscuri / pași următori
+- `CLOUDFLARE_API_TOKEN` din fișier este respins de Cloudflare (401 la verificare): trebuie creat unul nou („Edit Cloudflare Workers”) și pus direct în GitHub, împreună cu `CLOUDFLARE_ACCOUNT_ID` și `BUILD_ENV` (cele 6 variabile de mai sus).
+- Railway nu mai primește trafic (www → Worker, apex → regulă de zonă): serviciul site-ului poate fi oprit și șters; apoi merge `migrare-cloudflare` → `main`.
+- După setarea secretelor GitHub: ștergerea fișierului `D:\secrete-cloudflare.env` (conține cheia service role și tokenuri în clar).
+- Recomandat: Always Use HTTPS; `ASTRO_KEY` în `BUILD_ENV`; în zilele cu transmisii live, verificarea marjei de timp a `/api/live-status/` (două apeluri Stream secvențiale).
+- Rollback: `npx wrangler rollback` la o versiune anterioară; cât timp Railway există, ștergerea rutei readuce traficul acolo.
+
+---
+
+## 📝 01 dec 2026 — Migrare site Florentina: Railway → Cloudflare Workers
+
+### Obiectiv
+Renunțarea definitivă la Railway pentru `www.florentinapanaofficial.ro` și mutarea întregului site pe Cloudflare (zona DNS era deja pe Cloudflare, cu proxy spre Railway). Academy nu mai face parte din proiect (Claudiu a mutat-o pe `academia-redmusic`) și nu a fost atinsă.
+
+### Modificări
+- **Runtime:** `@astrojs/node` → `@astrojs/cloudflare` 14.4.9 (cere Astro 7.4 → `astro` 7.3.3 → 7.4.13) + `wrangler` 4.169.1. `astro.config.mjs`: `session: false` (fără KV), `imageService: 'compile'` (sharp la build, ca înainte), `prerenderEnvironment: 'node'` (`galerie-foto.astro` folosește sharp/fs la build), `vite.build.cssTarget: 'esnext'`. `engines.node` → `>=22.23.4`, cerința Astro 7.4.
+- **`wrangler.jsonc`** (worker `site-trupa`): `nodejs_compat`, assets din `dist/client`, rută `www.florentinapanaofficial.ro/*` (comutare fără schimbări DNS; rollback = ștergerea rutei), `workers_dev`/`preview_urls` dezactivate, `keep_vars`, observability.
+- **Edge:** `scripts/cloudflare-headers.mjs` generează `dist/client/_headers` din `src/lib/csp.mjs` și regulile de cache/CORP ale fostului `server.mjs`; build-ul se oprește dacă linia CSP trece de 2000 de caractere (Cloudflare ar ignora-o tăcut). `public/_redirects`: 301 pentru `/index.html`, `/index.php`, `/sitemap.xml`. `scripts/compress.mjs` doar minifică JS; compresia o face Cloudflare.
+- **API compatibile Workers:** `src/lib/sanitize-text.ts` înlocuiește `isomorphic-dompurify`/jsdom în `comentarii.ts` și `couple-upload.ts` (rezultat identic cu DOMPurify real pe 28/28 inputuri, parcurgere liniară). `couple-upload.ts` importă `couples.json` static, ca `/upload/[token]/`. `rezervare.ts` trimite emailul prin `locals.cfContext.waitUntil`. `upload-photo.ts` răspunde 410: formularul public a fost scos în martie 2026, pe Railway fișierele scrise pe disc nu erau servite, iar Workers nu are disc/sharp. `admin-rezervari.ts` neschimbat (node:crypto, Buffer și process.env funcționează cu `nodejs_compat`).
+- **Eliminat:** `server.mjs`, `railway.toml`, `@astrojs/node`, `sirv`, `compression`, `isomorphic-dompurify`, `nanoid`, scriptul `start`.
+- **CI:** `.github/workflows/deploy-cloudflare.yml` — Node 24, `npm ci --engine-strict`, `.env` din secretul `BUILD_ENV`, build, `seo:audit`, `npm test`, `test:worker`, `wrangler deploy`; orice eșec oprește publicarea.
+- **Teste:** `scripts/worker.check.mjs` (`npm run test:worker`, 9 verificări în workerd cu Supabase/Resend simulate) și `scripts/sanitize-text.test.cjs` (7 teste). `qa-check.mjs`: verificările upload descriu endpoint-ul dezactivat; adăugată verificarea sanitizării fără DOM.
+- **Documentație:** README („Deploy pe Cloudflare Workers”, cu pașii de comutare), `.github/copilot-instructions.md`, `1-Regulament-Autopilot.md`, `.env.example`, `.dev.vars.example` (secretele runtime), `.gitignore` (`.wrangler/`, `.dev.vars*`).
+
+### Validări
+- Audit inițial, înainte de modificări: 64 pagini, 0 FAIL / 0 WARN. Final `npm run seo:check`: build PASS; **64 pagini verificate, 0 FAIL / 0 WARN**.
+- `npm run test:worker`: 9/9 în workerd (CSP/HSTS/cache/CORP pe statice, 301 din `_redirects`, redirecturi SSR, `/shorts/`, 404, Server Island cu Supabase la runtime, rezervare → insert + email Resend după răspuns, admin cu secret din env, API-uri) + `wrangler deploy --dry-run`: 1944,56 KiB / gzip 437,23 KiB, binding doar `ASSETS`.
+- `npm test`: 108/108. `npx astro check`: 0/0/0. `git diff --check`: PASS. `npm run dev`: homepage, `/galerie-foto/`, `/shorts/`, API și redirect OK.
+- HTML față de build-ul anterior: aceeași mărime totală (17.934.286 → 17.934.908 octeți pe 64 de pagini); diferențe doar de spațiu între taguri, ID-uri aleatorii `vf-info-*` și parametrii criptați ai Server Island-ului.
+- `node scripts/qa-check.mjs`: 48 OK / 1 FAIL — `generate_lead` lipsea deja de pe `/contact/` în build-ul anterior (eliminat în `946a8038`), fără legătură cu migrarea.
+- `npm audit --omit=dev`: 0 vulnerabilități. Auditul complet: 21 (20 moderate, 1 critică `cross-spawn`) doar în tooling Jest/Tailwind, deja în lockfile; nerezolvate aici.
+- Fără date GSC noi și fără afirmații de ranking; URL-uri, metadata și JSON-LD neschimbate.
+
+### Greșeli și corecturi în sesiune
+- Primul build Cloudflare inlina CSS-ul global de două ori în fiecare pagină (~166 KB → ~330 KB): Worker-ul compila CSS cu alt target decât prerender-ul, iar Astro deduplică doar conținut identic. Fix: `cssTarget: 'esnext'`, identic cu CSS-ul din producție.
+- Comparația cu DOMPurify real a arătat că textul fără `<` rămâne neschimbat (inclusiv `&` din linkuri); prima variantă a sanitizorului l-ar fi escapat. Corectat și acoperit de teste.
+- Smoke test: `--log-level warn` ascundea mesajul „Ready” al Wrangler; eliminat.
+
+### Riscuri / pași următori
+- Comutarea live nu este făcută: necesită valorile din Railway. Ordinea din README: `BUILD_ENV` + token Cloudflare în GitHub → primul deploy local cu `--secrets-file` → verificare `www` → Redirect Rule apex→www + Always Use HTTPS → oprire/ștergere Railway → merge pe `main`. Un push pe `main` înainte de comutare ar porni un deploy Railway fără `server.mjs`.
+- Redirectul automat de slash pentru fișierele statice este 307 (pe Railway, 301); regula opțională din README îl face 301.
+- Rate limiting-ul în memorie din API este per instanță Worker; recomandată o regulă WAF pe `/api/`. Planul Workers Free limitează CPU per cerere — de urmărit `/shorts/` în Workers Logs.
+- După comutare: verificare live a headerelor, a unei rezervări reale (email) și a `/api/live-status/`; GSC de revăzut după 2–4 săptămâni (nu se așteaptă impact, URL-urile rămân aceleași).
+
+---
+
 ## 📝 30 oct 2026 — Audit separare Academy și Node pentru site-ul Florentina
 
 ### Obiectiv

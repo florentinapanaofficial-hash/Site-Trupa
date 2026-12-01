@@ -2,7 +2,7 @@
  * POST /api/rezervare
  * ─────────────────────────────────────────────────────────────────────────
  * Endpoint pentru procesarea formularului de rezervare.
- * Înlocuiește data-netlify="true" — funcționează pe Railway (Node standalone).
+ * Înlocuiește data-netlify="true" — rulează pe Cloudflare Workers.
  *
  * Securitate:
  *   • Validare și sanitizare pentru toate câmpurile JSON
@@ -98,7 +98,9 @@ function jsonErr(msg: string, status: number): Response {
 }
 
 // ── Handler ───────────────────────────────────────────────────────────────
-export const POST: APIRoute = async ({ request }) => {
+type WaitUntilLocals = { cfContext?: { waitUntil(promise: Promise<unknown>): void } };
+
+export const POST: APIRoute = async ({ request, locals }) => {
     const ip = getClientIp(request);
 
     if (isRateLimited(ip)) {
@@ -190,8 +192,9 @@ export const POST: APIRoute = async ({ request }) => {
         return jsonErr('Eroare server. Încearcă din nou sau contactează-ne direct la +40767369658.', 500);
     }
 
-    // Fire-and-forget: răspunsul nu așteaptă SMTP; erorile sunt prinse în trimiteNotificare.
-    void trimiteNotificare(
+    // Răspunsul nu așteaptă emailul; erorile sunt prinse în trimiteNotificare.
+    // Pe Cloudflare Workers, waitUntil ține trimiterea activă după ce răspunsul pleacă.
+    const notificare = trimiteNotificare(
         [
             ['Nume și prenume', nume],
             ['Telefon', telefon],
@@ -206,6 +209,7 @@ export const POST: APIRoute = async ({ request }) => {
         ],
         nume,
     );
+    (locals as WaitUntilLocals | undefined)?.cfContext?.waitUntil(notificare);
 
     return new Response(JSON.stringify({ ok: true }), {
         status: 200,

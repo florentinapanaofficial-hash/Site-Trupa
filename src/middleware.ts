@@ -24,7 +24,8 @@ const CANONICAL_HOST = 'www.florentinapanaofficial.ro';
 
 export const onRequest = defineMiddleware(async (context, next) => {
     // La build (SSG) request-ul e sintetic — fără host/protocol reale — iar la runtime
-    // paginile prerenderizate sunt servite direct de sirv, înainte să ajungă aici.
+    // paginile prerenderizate sunt servite direct de Cloudflare (Workers Static Assets),
+    // cu headerele din dist/client/_headers (scripts/cloudflare-headers.mjs).
     // Sărim peste logica de redirect/headere ca să nu declanșăm avertismentul
     // `Astro.request.headers` și să nu irosim muncă fără efect la build.
     if (context.isPrerendered) {
@@ -69,7 +70,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
         response.headers.set(key, value);
     }
 
-    // HSTS doar în producție — Railway servește totul prin HTTPS
+    // HSTS doar în producție — Cloudflare servește totul prin HTTPS
     // max-age=1 an; includeSubDomains protejează și subdomenii
     if (!isDev) {
         response.headers.set(
@@ -83,7 +84,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
         response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     }
 
-    // ── Cache-Control headers (Railway + AWS CloudFront) ──────────────────
+    // ── Cache-Control pentru răspunsurile generate de Worker (SSR și API) ──
     // /_astro/* → fișiere cu hash content (Astro build) → 1 an, immutable
     if (pathname.startsWith('/_astro/')) {
         response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');

@@ -1,0 +1,15 @@
+# Secrete runtime pentru Worker-ul Cloudflare (API /api/*, pagini SSR, Server Islands).
+# Local: copiază în .dev.vars, rulează `npm run build`, apoi `npm run preview`.
+# Producție: `npx wrangler secret put NUME` sau `npx wrangler deploy --secrets-file <fișier
+# ținut în afara proiectului>`. Nu pune valori reale în acest fișier.
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+RESEND_API_KEY=
+ADMIN_PASSWORD=
+YOUTUBE_API_KEY=
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_STREAM_TOKEN=
+CLOUDFLARE_LIVE_INPUT_ID=
+CLOUDFLARE_STREAM_CUSTOMER_CODE=
+CLOUDFLARE_REPLAY_VIDEO_UID=

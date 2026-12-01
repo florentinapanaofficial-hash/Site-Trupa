@@ -4,12 +4,15 @@
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-/** Variabilele server nu sunt inlinate la build, deci citim și din process.env. */
+/**
+ * Pe Cloudflare Workers, secretele vin la runtime prin process.env (`nodejs_compat`).
+ * Astro inlinează la build valorile din import.meta.env, deci runtime-ul are prioritate,
+ * iar valoarea de build rămâne fallback (ex. la prerender).
+ */
 function readEnv(key: string): string | undefined {
-  const fromAstro = (import.meta.env as Record<string, string | undefined>)[key];
-  if (fromAstro) return fromAstro;
-  if (typeof process !== "undefined" && process.env) return process.env[key];
-  return undefined;
+  const fromRuntime = typeof process !== "undefined" ? process.env?.[key] : undefined;
+  if (fromRuntime) return fromRuntime;
+  return (import.meta.env as Record<string, string | undefined>)[key] || undefined;
 }
 
 function resolveUrl(): string | undefined {

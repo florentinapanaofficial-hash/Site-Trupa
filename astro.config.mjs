@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import node from '@astrojs/node';
+import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 
 const siteUrl = process.env.SITE_URL || 'https://www.florentinapanaofficial.ro';
@@ -11,6 +11,8 @@ export default defineConfig({
     checkOrigin: false,
   },
   output: 'static',
+  // Site-ul nu folosește Astro.session; fără asta adaptorul Cloudflare ar cere un KV `SESSION`.
+  session: false,
   trailingSlash: 'always',
   compressHTML: true,
   // Dezactivăm prefetch-ul global, deoarece site-ul este static și JS-ul de navigare
@@ -23,11 +25,18 @@ export default defineConfig({
   vite: {
     build: {
       cssMinify: 'lightningcss',
+      // Mediile de build (client, prerender Node, Worker) trebuie să producă CSS identic:
+      // Astro deduplică stilurile inline după conținut, iar un target diferit în Worker
+      // ar dubla CSS-ul global în fiecare pagină.
+      cssTarget: 'esnext',
       minify: 'esbuild',
     },
   },
-  adapter: node({
-    mode: 'middleware',
+  adapter: cloudflare({
+    // Imaginile se optimizează cu sharp la build, ca înainte; runtime-ul Worker le servește ca atare.
+    imageService: 'compile',
+    // Paginile statice folosesc la build API-uri Node (sharp, fs în galerie-foto.astro).
+    prerenderEnvironment: 'node',
   }),
   integrations: [
     sitemap({

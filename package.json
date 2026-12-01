@@ -4,14 +4,15 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/compress.mjs",
+    "build": "astro build && node scripts/compress.mjs && node scripts/cloudflare-headers.mjs",
     "test": "jest --runInBand",
-    "preview": "astro preview",
-    "start": "node ./dist/server/entry.mjs",
+    "preview": "wrangler dev --local --ip 127.0.0.1 --port 4321",
+    "deploy": "npm run build && wrangler deploy",
+    "test:worker": "node scripts/worker.check.mjs && wrangler deploy --dry-run",
     "update-seo": "node scripts/update-seo.js",
     "update-seo:dry": "node scripts/update-seo.js --dry-run",
     "check-links": "node scripts/check-links.mjs",
@@ -34,20 +35,16 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
-    "@astrojs/node": "^11.1.6",
+    "@astrojs/cloudflare": "^14.4.9",
     "@google/generative-ai": "^0.24.1",
     "@supabase/supabase-js": "^2.105.4",
-    "astro": "^7.3.3",
+    "astro": "^7.4.13",
     "clsx": "^2.1.1",
-    "compression": "^1.8.1",
     "dotenv": "^16.4.5",
     "googleapis": "^171.4.0",
-    "isomorphic-dompurify": "^3.1.0",
-    "nanoid": "^5.0.8",
     "openai": "^6.34.0",
     "resend": "^6.32.0",
     "sharp": "^0.35.4",
-    "sirv": "^3.0.2",
     "wavesurfer.js": "^7.12.11"
   },
   "devDependencies": {
@@ -58,6 +55,7 @@
     "lightningcss": "^1.32.0",
     "postcss": "^8.4.0",
     "tailwindcss": "^3.4.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "^4.169.1"
   }
 }

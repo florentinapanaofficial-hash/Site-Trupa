@@ -1,0 +1,27 @@
+{
+    "$schema": "./node_modules/wrangler/config-schema.json",
+    "name": "site-trupa",
+    "main": "@astrojs/cloudflare/entrypoints/server",
+    "compatibility_date": "2026-11-23",
+    "compatibility_flags": ["nodejs_compat"],
+    "assets": {
+        "directory": "./dist/client",
+        "binding": "ASSETS"
+    },
+    // Ruta interceptează tot traficul www înainte de origine: comutare fără downtime,
+    // iar ștergerea rutei readuce traficul la vechea origine (rollback instant).
+    "routes": [
+        {
+            "pattern": "www.florentinapanaofficial.ro/*",
+            "zone_name": "florentinapanaofficial.ro"
+        }
+    ],
+    // Fără copii publice ale site-ului pe *.workers.dev (conținut duplicat).
+    "workers_dev": false,
+    "preview_urls": false,
+    // Secretele se setează cu `wrangler secret put`; deploy-ul nu șterge variabilele din dashboard.
+    "keep_vars": true,
+    "observability": {
+        "enabled": true
+    }
+}
