@@ -1,3 +1,184 @@
+## 📝 01 dec 2026 — Remedieri GSC: date video reale, dubluri eliminate, evenimente complete și „Citește și”
+
+### Obiectiv
+Rezolvarea avertismentelor din raportul GSC (Video, Evenimente) și a paginilor neindexate, cu acordul lui Claudiu. Cristina & Manu este o poveste reală, deci evenimentul rămâne marcat.
+
+### Modificări
+- `src/data/siteContent.json` (`videos`):
+  - `uploadDate` este acum data reală de publicare de pe YouTube (`datePublished`, ISO cu fus orar) pentru toate cele 8 clipuri.
+  - Am eliminat 4 intrări dublate (același clip sub alt titlu sau altă categorie). Am păstrat intrarea al cărei gen corespunde titlului de pe YouTube: `aDB9Aa9cFLY` (Sârbă de Joc → petrecere), `LSd5N1AmiFg` (Hore & Sârbe → petrecere), `OSrEJczdKuw` (Cover Populară – Moldova → petrecere), `FyrQQqFMZvg` (Dansul Mirilor → muzică ușoară).
+  - Categoria „instrumentală” dispare din filtre: toate cele 3 intrări erau dubluri ale unor clipuri vocale.
+- `src/pages/video/[slug].astro`, `src/pages/galerie-video.astro`: am eliminat fallback-urile inventate `2024-01-01`.
+- `src/pages/aparitii-tv.astro`: `uploadDate` vine din data reală a clipului din `siteContent.videos`, în locul `${an}-01-01`. Un clip fără dată nu primește VideoObject.
+- `public/_redirects`: 301, cu și fără slash, de la cele 4 pagini `/video/` eliminate la pagina păstrată a aceluiași clip. `scripts/worker.check.mjs` verifică două dintre ele în workerd.
+- `src/pages/comunitate/[slug].astro`: Event completat cu date reale din `realMoments`, legat prin `blogSlug`: oră și fus orar, `endDate`, `eventStatus`, `eventAttendanceMode`, imaginea de copertă și mirii ca organizator. Fără `offers`, fiind o nuntă privată.
+- `src/pages/momente-cu-mirii.astro`: am eliminat oferta inventată cu preț 0 RON, emisă pentru evenimentele viitoare. Organizatorii sunt mirii, iar formația rămâne `performer`.
+- `src/pages/publicatii/[slug].astro`: secțiune „Citește și”, construită ca inel determinist pe articolele din toate cele trei surse, sortate după dată. Fiecare articol trimite spre următoarele 3 și primește exact 3 linkuri.
+- `scripts/site-videos.test.cjs` (nou, 4 teste): un clip YouTube are o singură pagină; `uploadDate` e ISO cu fus orar; aparițiile TV au data în galerie; redirecturile `/video/` duc la pagini existente.
+- `.github/copilot-instructions.md`: regula pentru `uploadDate`, dubluri și evenimente private; `_redirects` pentru `/video/`; două rânduri noi în „Probleme Rezolvate”.
+
+### Validări
+- `npm test`: 112/112 (108 + 4 noi). Pe datele vechi, regulile pentru dubluri și `uploadDate` ar fi picat.
+- `npm run seo:check`: build PASS, 60 pagini, sitemap 54 URL-uri, 0 FAIL / 0 WARN (cu 4 pagini `/video/` dublate mai puțin).
+- `npm run test:worker`: 9/9 în workerd, inclusiv noile 301 `/video/`; dry-run 1942,97 KiB / gzip 436,89 KiB. `npx astro check`: 0/0/0 pe 99 de fișiere. `git diff --check`: PASS.
+- În build:
+  - 22 VideoObject, toate cu dată ISO cu fus orar; `/aparitii-tv/` folosește datele reale de pe YouTube.
+  - Evenimentele au oră, `endDate`, status, mod de participare, imagine și organizator, fără `offers`.
+  - 13 articole au „Citește și” și fiecare primește exact 3 linkuri, inclusiv cele 5 neindexate din build-ul local. Articolul din Supabase intră în inel la build-ul de producție.
+- Nu există încă date GSC după modificări: efectul se vede abia după deploy și recrawl.
+
+### Riscuri / pași următori
+- Modificările au fost comise și urcate pe `migrare-cloudflare` la cererea lui Claudiu. PR #12 fusese deja unit în `main` la 13:15, deci aceste commituri ajung în producție printr-un PR nou, cu deploy automat la merge. După publicare: `npm run seo:submit:sitemap` și „Validează remedierea” în GSC (Video, Evenimente, `/admin/`). GSC de reverificat peste 2–4 săptămâni.
+- Avertismentul pentru `offers` lipsă rămâne intenționat pe evenimente: nu se inventează preț pentru o nuntă privată.
+- De confirmat de Claudiu (conținut neschimbat aici):
+  - `HQfVn98caic` și `7MQIWMj_W0g` sunt etichetate „Tineret – manele”, dar pe YouTube sunt piese populare;
+  - `tvAppearances` are canale generice („Televiziune Națională”, „Post Regional”, „Canal TV Cultural”) și ani (2025/2024/2023) incompatibili cu datele clipurilor (2017/2023/2017).
+  Corectarea titlurilor schimbă URL-urile `/video/` și necesită 301.
+- Rotirea cheii service account-ului, lipită în conversație, rămâne recomandată.
+
+---
+
+## 📝 01 dec 2026 — Google Search Console: cheia din `.env` reparată și raport real de indexare
+
+### Obiectiv
+Activarea accesului API la Search Console cu cheia service account-ului furnizată de Claudiu și verificarea erorilor reale din GSC.
+
+### Modificări
+- `.env` (local, ignorat de git): `GOOGLE_PRIVATE_KEY` conține acum cheia PEM pe un singur rând (cu `\n` literal), citită din fișierul JSON local, în locul ID-ului cheii. Celelalte 6 linii au rămas identice. Nicio valoare nu apare în jurnal sau în repo.
+- Fără modificări de cod în acest pas.
+
+### Validări
+- Cheia se parsează, e activă la Google (cheia `4efae5a8…`; contul are 2 chei active) și corespunde certificatului public; tokenul OAuth a fost emis. Acces confirmat la `sc-domain:florentinapanaofficial.ro`, cu permisiunea `siteFullUser`.
+- `npm run seo:errors:only`: 21/21 pagini indexate, 0 erori, pe lista fixă a scriptului.
+- Raportul complet din 01 dec 2026 (URL Inspection pe 78 de URL-uri: 60 din sitemap-ul live + 18 vechi, de redirect sau din exportul GSC; ultimele crawl-uri între 24 sep și 01 dec):
+  - `sitemap-index.xml`: trimis pe 14 oct, descărcat ultima dată pe 22 nov, 0 erori, 0 avertismente, 60 de URL-uri.
+  - 0 verdicte FAIL și 0 conflicte de canonical.
+  - Din sitemap, 50 din 60 de URL-uri sunt „Trimisă și indexată”. Neindexate:
+    - 9 „Google nu cunoaște adresa URL”: `/admin/`, `/live/replay/live-fp-band-eveniment-1/`, 5 articole `/publicatii/…` și 2 pagini `/video/…`;
+    - 1 „Descoperită – nu este indexată”: `/publicatii/diferente-intre-hore-sarbe-si-geamparale/`.
+    Toate au 1–3 linkuri interne (pentru articolul din Supabase am verificat pe site-ul live); unele există încă din martie–mai 2026.
+  - URL-urile vechi: 10 „Pagină cu redirecționare” (inclusiv variantele fără slash) și 3 excluse prin `noindex` (`/youtube-redirect/`, `/colaboratori/tambal/`, `/revista/`). Comportamentul e intenționat.
+  - Rich results:
+    - Breadcrumb: 0 probleme pe 49 de pagini; Review: 0 pe 2.
+    - Video: **avertismente pe 12 din 14 pagini** („Valoare datetime nevalidă pentru uploadDate” și „lipsește fusul orar”, câte 25 de apariții).
+    - Evenimente: **avertismente pe 2 din 2 pagini** (lipsesc `offers` pe ambele, plus `eventStatus`, `endDate`, `image` și `organizer` pe una).
+- Cauza avertismentelor video: `uploadDate` conține doar data (`YYYY-MM-DD`) în `siteContent.json` (12 intrări), în fallback-ul `2024-01-01` din `video/[slug].astro` și în `${an}-01-01` din `aparitii-tv.astro`. `/live/replay/*` e corect.
+- Problema mai gravă: **niciuna dintre cele 12 date nu corespunde datei reale de publicare pe YouTube** (ex. `HQfVn98caic`: 2024-09-20 față de 2017-05-01; `aDB9Aa9cFLY`: 2024-03-15 față de 2025-10-31). În plus, cele 12 intrări acoperă doar 8 clipuri: 4 dubluri cu titluri și date diferite produc câte două pagini `/video/`.
+- Evenimentele (`Event`/`MusicEvent`) descriu nunta privată Cristina & Manu (`/comunitate/cristina-si-manu/`, `/momente-cu-mirii/`).
+- Limită: API-ul nu expune raportul agregat „Indexarea paginilor”, deci URL-urile pe care nu le-am inspectat (de exemplu, adrese vechi care dau 404) nu sunt acoperite.
+
+### Riscuri / pași următori (propuse, neaplicate)
+- Video: `uploadDate` să fie data reală de pe YouTube, în format ISO cu fus orar; dublurile din `siteContent.json` trebuie eliminate, cu redirect 301 pentru paginile `/video/` scoase (regula 4). Pentru clipurile fără dată nu se inventează una.
+- Evenimente: avertismentele privesc câmpuri recomandate. `offers` nu se inventează pentru o nuntă privată; rămâne de decis dacă markup-ul Event se păstrează.
+- Indexare: mai multe linkuri interne spre articolele `/publicatii/` neindexate. După deploy: retrimiterea sitemap-ului (`npm run seo:submit:sitemap`, acum posibilă cu permisiunea Full) și „Validează remedierea”.
+- Securitate: cheia privată a fost lipită în conversație, deci se recomandă rotirea ei (cheie nouă în Google Cloud, ștergerea cheii `4efae5a8…`, actualizarea `.env`). Trebuie verificat și dacă a doua cheie activă a contului mai e necesară.
+- Nu s-au făcut commit sau push.
+
+---
+
+## 📝 01 dec 2026 — Inventar referințe Academy și ștergerea folderului rezidual
+
+### Obiectiv
+Inventarul tuturor aparițiilor `academy`/`academia` din repository (fără `node_modules`, `.git`, `dist`, `.astro`, `.wrangler`), grupate pe categorii, apoi curățarea doar a referințelor active sau reziduale, cu confirmarea lui Claudiu.
+
+### Analiză
+- Au fost scanate 2.789 de fișiere text, inclusiv cele ignorate de git (`.env`, `revista.florentinapanaofficial.ro/`, `.tmp-lh/`), și numele de fișiere/foldere. Rezultat: 328 de linii în 3 fișiere și 1 folder.
+- Cod activ, rute, pagini, componente, redirecturi, linkuri și configurări: 0 apariții. Subdomeniul `academy-music.florentinapanaofficial.ro` nu are înregistrare DNS, deci nu există risc de preluare a subdomeniului.
+- Rezidual: folderul gol `academy-music.florentinapanaofficial.ro/` (0 fișiere, neurmărit de git).
+- Credențiale: `.env` linia 6 (`GOOGLE_CLIENT_EMAIL`, folosit de cele 4 scripturi GSC din `seo-agent/`) și emailul service account-ului menționat în intrarea despre GSC de mai jos. Au rămas neatinse.
+- Documentație istorică: 272 de linii în 63 de intrări ale jurnalului (13 oct – 01 dec) și 54 de linii în tracker-ul SEO (16–30 oct). Au rămas neatinse.
+
+### Modificări
+- Șters folderul gol `academy-music.florentinapanaofficial.ro/`, nerecursiv, după verificarea că nu conține niciun element, nici ascuns.
+- Credențialele Google din `.env`, cronologia jurnalului și tracker-ul au rămas neschimbate.
+
+### Validări
+- După ștergere nu mai există fișiere sau foldere cu `academy`/`academia` în nume. `git status` a rămas neschimbat, pentru că folderul nu era urmărit.
+- `npm run seo:audit`: 64 pagini, sitemap 58 URL-uri, 0 FAIL / 0 WARN. Nu există impact asupra paginilor, metadata sau JSON-LD și nici date GSC noi.
+
+### Observații / pași următori
+- `GOOGLE_DRIVE_FOLDER_ID` din `.env` nu mai e folosit în cod; probabil a rămas de la upload-urile Academy în Google Drive. L-am lăsat neschimbat, decizia e a lui Claudiu.
+- Nu s-au făcut commit sau push.
+
+---
+
+## 📝 01 dec 2026 — Erori Google Search Console: acces API blocat, `/admin/` scos din sitemap
+
+### Obiectiv
+Verificarea erorilor rămase în Google Search Console pentru `sc-domain:florentinapanaofficial.ro`.
+
+### Analiză
+- `seo-agent/gsc-errors.js` (URL Inspection API, `webmasters.readonly`) nu se poate autentifica din `.env`: `GOOGLE_PRIVATE_KEY` conține ID-ul cheii (40 de caractere hex), nu cheia PEM. Fișierul JSON al cheii, descărcat local din Google Cloud, are același `private_key_id`. A fost folosit doar în memorie, fără copiere și fără modificarea `.env`.
+- Cu cheia corectă, autentificarea reușește, dar service account-ul `academy-drive-bot@astro-seo-agent.iam.gserviceaccount.com` nu are acces la nicio proprietate. `sites.list` întoarce o listă goală, iar `sitemaps.list` răspunde 403 („User does not have sufficient permission”). API-ul este activ, deci problema ține doar de permisiunea din GSC. Datele GSC propriu-zise nu au putut fi citite.
+- Verificare live a semnalelor pe care GSC le raportează, pe 60 de URL-uri din sitemap și 10 URL-uri vechi sau redirect:
+  - toate URL-urile din sitemap răspund 200, cu canonical propriu, fără `noindex` sau `X-Robots-Tag`;
+  - JSON-LD-ul se parsează și nu are câmpuri obligatorii lipsă (30 VideoObject, 59 BreadcrumbList, 7 FAQPage, Event/MusicEvent, Review, AggregateRating);
+  - redirecturile vechi sunt 301 directe; `/despre` → 307 este redirectul de slash al fișierelor statice, deja notat;
+  - `/mini-tv/` este o pagină statică cu meta refresh, `noindex` și canonical `/live/`, exclusă din sitemap.
+- **Eroare reală:** sitemap-ul live conținea `/admin/`, deși pagina e blocată în `robots.txt` și are `noindex,nofollow`. GSC o raportează ca URL trimis, dar blocat de robots.txt. Auditul local nu verifica conținutul sitemap-ului și sărea peste `admin/`.
+
+### Modificări
+- `astro.config.mjs`: filtrul sitemap exclude zonele blocate în `robots.txt` (`/admin/`, `/api/`, `/upload/`).
+- `scripts/seo-audit.mjs`: fiecare URL din `dist/client/sitemap-*.xml` primește FAIL dacă e blocat de un `Disallow` din `public/robots.txt`, dacă pagina construită e `noindex`/redirect sau dacă nu are trailing slash.
+- `.github/copilot-instructions.md`: am completat descrierea auditului cu regula pentru sitemap.
+
+### Validări
+- Auditul nou, rulat pe build-ul de dinainte de corectură: 2 FAIL, ambele pe `/admin/` (robots + noindex).
+- După corectură, `npm run seo:check`: build PASS, 64 pagini, sitemap 58 URL-uri, 0 FAIL / 0 WARN. `/admin/` lipsește din sitemap, iar pagina există în continuare. `npm test`: 108/108. `git diff --check`: PASS.
+- Nu există date GSC (accesul a fost refuzat), deci nu fac nicio afirmație despre indexare sau ranking.
+
+### Riscuri / pași următori
+- Claudiu: în Search Console → Setări → Utilizatori și permisiuni → Adaugă utilizator, cu adresa de mai sus și permisiunea „Restricționat”, suficientă pentru citire (submit-ul de sitemap cere „Complet”). Apoi, în `.env`, `GOOGLE_PRIVATE_KEY` trebuie să fie cheia PEM din JSON, nu ID-ul ei.
+- Corectura ajunge live doar după deploy, pe branch-ul `migrare-cloudflare` (nu s-au făcut commit sau push). După deploy: retrimiterea sitemap-ului și „Validează remedierea” în GSC.
+- API-ul nu expune raportul agregat „Indexarea paginilor”, ci doar inspecția per URL și sitemap-urile. `gsc-errors.js` inspectează o listă fixă de 16 pagini statice și paginile programatice, fără articolele din `/publicatii/`, `/shorts/`, `/live/`.
+
+---
+
+## 📝 01 dec 2026 — Date Railway MySQL → Supabase: backup local verificat și contoarele video îmbinate
+
+### Obiectiv
+Backup local (structură + date) pentru `budget_intents`, `couple_submissions`, `rezervari`, `track_plays` și `video_views` din MySQL-ul Railway, apoi migrarea tuturor înregistrărilor în Supabase (`ygluzeynvkgiltaezuqn`), fără duplicate, înainte de dezafectarea Railway.
+
+### Analiză
+- Credențialele MySQL primite de la Claudiu au fost folosite doar ca variabile de mediu efemere, nu au fost salvate în fișiere. Conexiunea s-a făcut prin TLS, pentru că Railway cere `caching_sha2_password`; nu s-a folosit preluarea necriptată a cheii RSA. `mysql2` a fost instalat temporar în afara proiectului și rămâne eliminat din `package.json`.
+- Supabase: `.env` nu conține cheile, iar `D:\secrete-cloudflare.env` fusese șters. S-a folosit Supabase CLI 2.121.0, deja autentificat (token în Windows Credential Manager), cu `supabase db query --linked --project-ref ygluzeynvkgiltaezuqn -f <fișier>`. Comanda s-a rulat dintr-un director temporar, pentru că CLI-ul creează `supabase/.temp` în directorul curent.
+- Toate cele 5 tabele existau deja în Supabase, cu schema din `supabase-migration-final.sql`, deci nu a fost necesar niciun `CREATE TABLE`.
+- `pg_stat_statements` (statistici din 1 oct) arată un import anterior făcut cu `insert … jsonb_populate_recordset`: `rezervari` 15 rânduri, `budget_intents` 7, `track_plays` 3, plus `setval` pe secvențe. Rândurile importate au același `xmin`. Pentru `video_views` nu a existat niciun import: suma contoarelor (161) era egală cu numărul de apeluri `increment_video_view` (161), deci lipseau cele 40 de vizualizări înregistrate în MySQL între 4 și 10 oct. Control pe același principiu: `track_plays` = 49 importate + 12 apeluri RPC = 61.
+
+### Modificări
+- `.gitignore`: s-a adăugat `*.sql`. Cele 7 fișiere `.sql` deja versionate rămân urmărite; un fișier `.sql` nou se adaugă cu `git add -f`.
+- `backup-railway-mysql.sql` (local, ignorat de git, 11 091 octeți): instantaneu consistent, `SHOW CREATE TABLE` și câte un `INSERT` pe rând, timestamp-uri în UTC, SHA-256 pentru fiecare tabel. **Conține date personale.**
+- Supabase `public.video_views`: într-o singură tranzacție s-au adăugat vizualizările din MySQL peste contoarele existente. Rândurile au fost blocate cu `FOR UPDATE`, s-a verificat `după = înainte + MySQL` pe fiecare rând, iar orice abatere ar fi declanșat rollback. Delte: `12ec7beeb9731f032c24447d77a97e69` +16, `aDB9Aa9cFLY` +8, `ccced12f3ee489fc969e3fd962a4df56` +5, `xdcdjAtxZlA` +4, `HQfVn98caic` +3, `OSrEJczdKuw` +1, `LSd5N1AmiFg` +1, `FyrQQqFMZvg` +1, `PLA2uJhhkHzIE6Jw2vdAzI6_yPoFXOd4nQ` +1. Total: 161 → 201. `updated_at` a rămas neschimbat. Comentariul tabelului conține marcajul de idempotență `railway-mysql-import:2026-12-01`, iar o a doua rulare este refuzată.
+- `budget_intents`, `couple_submissions`, `rezervari` și `track_plays` nu au fost modificate, fiind deja complete. Coloana surogat `id` din `video_views` MySQL nu are corespondent în Supabase, unde cheia este `video_id`; valoarea ei rămâne doar în backup.
+
+### Validări
+- Backup: fișierul a fost redecodat integral, iar toate cele 5 tabele au același număr de rânduri și același SHA-256 ca datele live. Fișierul nu conține credențiale, iar `git check-ignore` confirmă regula `*.sql`.
+- Integritate: comparație după cheia primară, câmp cu câmp, cu timestamp-uri UTC la microsecundă. Nu există contoare Supabase sub valoarea din MySQL. Secvențele identity sunt egale cu `max(id)`: `budget_intents` 7, `rezervari` 21.
+
+| Tabel | Railway MySQL | Supabase | Stare |
+|---|---|---|---|
+| `budget_intents` | 7 | 7 | 7/7 identice (import anterior) |
+| `couple_submissions` | 0 | 0 | gol în ambele |
+| `rezervari` | 15 | 20 | 15/15 identice + 5 rezervări create de site după comutare (ID 17–21) |
+| `track_plays` | 3 | 3 | aceleași piese; 61 redări = 49 importate + 12 noi |
+| `video_views` | 9 | 11 | cele 9 `video_id` + 2 noi; 201 vizualizări = 40 MySQL (adăugate azi) + 161 noi |
+
+- Protocol SEO: la începutul sesiunii, `seo:audit` a raportat 65 pagini, 0 FAIL / 0 WARN, pe build-ul de producție. `seo:weekly`: build PASS, 64 pagini, 0 FAIL / 0 WARN. Prima verificare a linkurilor a dat un `fetch failed` tranzitoriu pe `youtube.com/watch?v=LSd5N1AmiFg` (la reverificare: HTTP 200, oEmbed 200); reluată, a raportat 63/63 linkuri valide. `npm test`: 108/108. Pagini, metadata și JSON-LD neschimbate; nu există date GSC noi.
+
+### Greșeli și corecturi în sesiune
+- `mysql2` refuză `caching_sha2_password` fără TLS; problema s-a rezolvat cu `ssl`, nu cu `allowPublicKeyRetrieval`.
+- `supabase db query` acceptă `--project-ref` doar împreună cu `--linked`. SQL-ul pe mai multe rânduri dat ca argument prin `npx.ps1` se trunchia la primul rând, așa că s-au folosit fișiere `-f`.
+
+### Observații / riscuri / pași următori
+- `gdpr_consent` este scris `false` hardcodat de `src/pages/api/rezervare.ts` (din 2 oct, `461b5de6`) și de adăugarea manuală din admin. Sunt afectate 3 rânduri din MySQL și toate cele 5 rezervări noi. Migrarea a păstrat valorile; rămâne de decis dacă formularul trebuie să înregistreze acordul.
+- Contoarele de vizualizări afișate pe site includ acum și istoricul din MySQL. Rollback: `update public.video_views set views_count = views_count - <delta> where video_id = '<id>'` cu deltele de mai sus, apoi eliminarea marcajului din comentariu.
+- Railway MySQL poate fi șters după confirmarea lui Claudiu: backup-ul este verificat, iar datele sunt complete în Supabase. Parola a circulat în clar în conversație, deci trebuie rotită dacă baza rămâne activă.
+- `D:\secrete-cloudflare.env.txt`, modificat azi, conține secrete în clar și trebuie șters după setarea secretelor GitHub.
+- `dist/` local a fost regenerat de `seo:weekly` fără variabilele de build de producție (64 pagini). Nu trebuie publicat direct cu `wrangler deploy`; deploy-ul se face din CI.
+- Rolul temporar `cli_login_postgres` creat de CLI expiră automat (valabil până la 12:01 UTC). Nu s-au făcut commit sau push.
+
+---
+
 ## 📝 01 dec 2026 — Comutare live: www.florentinapanaofficial.ro servit de Cloudflare Workers
 
 ### Obiectiv
