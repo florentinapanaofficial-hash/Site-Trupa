@@ -43,7 +43,7 @@ Site-ul rulează pe Cloudflare Workers (worker `site-trupa`, configurat în `wra
 ### Configurare inițială (o singură dată, în ordinea de mai jos)
 
 1. **Variabile de build** — secretul GitHub `BUILD_ENV` (Settings → Secrets and variables → Actions), cu conținut de tip `.env`, câte o variabilă pe linie: `PUBLIC_GA4_ID`, `PUBLIC_GTM_ID`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (articolele din `/publicatii/` și galeria), `PUBLIC_ABOUT_MONTAGE_CLOUDFLARE_UID` (montajul din `/despre/`). Opționale: `PUBLIC_R2_MUSIC_BASE_URL`, `GOOGLE_PLACES_API_KEY`, `GOOGLE_PLACE_ID`, `ASTRO_KEY` (cheie stabilă pentru Server Islands între deploy-uri: `npx astro create-key`). Aceleași linii în `.env` local reproduc build-ul de producție.
-2. **Acces Cloudflare pentru GitHub** — secretele `CLOUDFLARE_API_TOKEN` (token din șablonul „Edit Cloudflare Workers”, limitat la contul formației și la zona `florentinapanaofficial.ro`) și `CLOUDFLARE_ACCOUNT_ID`.
+2. **Acces Cloudflare pentru GitHub** — secretele `CLOUDFLARE_API_TOKEN` și `CLOUDFLARE_ACCOUNT_ID`. Tokenul se creează din dashboard → My Profile → API Tokens → Create Token → șablonul „Edit Cloudflare Workers”: Account Resources = contul formației, Zone Resources = `florentinapanaofficial.ro`. Valoarea se afișează o singură dată; copiaz-o direct în GitHub.
 3. **Primul deploy, cu secretele runtime** — lista secretelor e în `.dev.vars.example`. Scrie valorile din Railway într-un fișier ținut **în afara proiectului** și urcă-le împreună cu prima versiune, ca API-urile să funcționeze din prima secundă:
    ```powershell
    npm run build
@@ -52,8 +52,8 @@ Site-ul rulează pe Cloudflare Workers (worker `site-trupa`, configurat în `wra
    Șterge apoi fișierul. Dacă o valoare conține `$`, scrie-o `\$`. Ulterior: `npx wrangler secret put NUME` sau dashboard → Workers & Pages → `site-trupa` → Settings → Variables and Secrets; deploy-urile nu șterg secretele.
 4. **Comutarea traficului** — deploy-ul atașează ruta `www.florentinapanaofficial.ro/*`, deci `www` este servit imediat de Worker, fără schimbări DNS. Rollback: șterge ruta din Workers & Pages → `site-trupa` → Settings → Domains & Routes; traficul revine la vechea origine cât timp Railway încă rulează.
 5. **Reguli în zona `florentinapanaofficial.ro`**:
-   - SSL/TLS → Edge Certificates → **Always Use HTTPS**: activ (ruta Worker-ului prinde și cererile HTTP).
-   - Rules → Redirect Rules → șablonul **Redirect from root to WWW**: `https://florentinapanaofficial.ro/*` → `https://www.florentinapanaofficial.ro/${1}`, 301, cu query string (înlocuiește redirectul apex făcut de Railway).
+   - SSL/TLS → Edge Certificates → **Always Use HTTPS**: activ (ruta Worker-ului prinde și cererile HTTP; fără el, `http://www…` trece prin apex înainte de `https://www…`).
+   - Rules → Redirect Rules: redirectul `https://florentinapanaofficial.ro/*` → `https://www.florentinapanaofficial.ro/${1}` (301, cu query string) există deja în zonă și nu depinde de Railway; verifică doar că rămâne activ.
    - Opțional, 301 în loc de 307 pentru URL-urile fără slash final: regulă cu expresia `(http.host eq "www.florentinapanaofficial.ro" and not ends_with(http.request.uri.path, "/") and not http.request.uri.path contains "." and not starts_with(http.request.uri.path, "/api/"))`, țintă dinamică `concat(http.request.uri.path, "/")`, 301, cu query string.
 6. **Renunțarea la Railway** — după ce `www` și redirectul apex funcționează din Cloudflare, oprește auto-deploy-ul și șterge serviciul Railway; abia apoi fă merge pe `main`. Înregistrările DNS `@` și `www` trebuie să rămână **Proxied**; ținta lor poate deveni `AAAA 100::`.
 
