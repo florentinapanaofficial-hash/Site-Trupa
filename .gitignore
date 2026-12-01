@@ -51,5 +51,9 @@ lighthouse-local-audit*
 .tmp-lh/
 .lh-tmp/
 
+# Dump-uri SQL locale (ex. backup-railway-mysql.sql conține date personale).
+# Fișierele .sql deja versionate rămân urmărite; unul nou se adaugă cu `git add -f`.
+*.sql
+
 # Repo Git separat (nu se versionează ca submodul în acest proiect)
 revista.florentinapanaofficial.ro/
