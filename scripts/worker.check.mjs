@@ -138,6 +138,8 @@ try {
         await expectRedirect('/sitemap.xml', 301, '/sitemap-index.xml');
         await expectRedirect('/index.php', 301, '/');
         await expectRedirect('/index.html', 301, '/');
+        await expectRedirect('/video/tineret-show-live-complet-adb9aa9cfly/', 301, '/video/muzica-populara-moment-live-adb9aa9cfly/');
+        await expectRedirect('/video/muzica-instrumentala-atmosfera-lsd5n1amifg', 301, '/video/muzica-populara-energie-de-petrecere-lsd5n1amifg/');
         await expectRedirect('/despre', 307, '/despre/');
     });
 

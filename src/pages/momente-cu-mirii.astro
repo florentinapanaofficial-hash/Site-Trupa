@@ -88,7 +88,6 @@ const eventsJsonLd = realMoments.events
     const normalizedEventStatus = validEventStatuses.has(ev.eventStatus)
       ? ev.eventStatus
       : 'https://schema.org/EventScheduled';
-    const isCompleted = Boolean(ev.endDate && new Date(ev.endDate).getTime() < Date.now());
     return {
       '@context': 'https://schema.org',
       '@type': 'MusicEvent',
@@ -116,19 +115,12 @@ const eventsJsonLd = realMoments.events
         name: brand.name,
         url: site,
       },
-      organizer: {
-        '@type': 'MusicGroup',
-        name: brand.name,
-        url: site,
-      },
-      ...(!isCompleted && {
-        offers: {
-          '@type': 'Offer',
-          url: `${site}/contact/`,
-          priceCurrency: 'RON',
-          price: '0',
-          validFrom: ev.startDate,
-          description: 'Contactați-ne pentru ofertă personalizată',
+      // Mirii organizează nunta; formația este performer. Fără `offers`: un eveniment
+      // privat nu are bilete sau preț public, iar un preț 0 ar fi inventat.
+      ...(ev.couple && {
+        organizer: {
+          '@type': 'Person',
+          name: ev.couple,
         },
       }),
     };

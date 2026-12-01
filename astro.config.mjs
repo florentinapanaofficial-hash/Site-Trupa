@@ -56,6 +56,9 @@ export default defineConfig({
         // Exclude pagina de redirect /comunitatea-noastra/ (301 → /comunitate/)
         const url = new URL(page);
         if (url.pathname === '/comunitatea-noastra/') return false;
+        // Exclude zonele blocate în robots.txt (/admin/ e și noindex): un URL trimis
+        // în sitemap, dar blocat la crawl, apare ca eroare în Google Search Console.
+        if (/^\/(admin|api|upload)\//.test(url.pathname)) return false;
         // Exclude pagina de eroare 404 (noindex, servită doar pe rute inexistente)
         if (url.pathname === '/404/') return false;
         // Exclude pagina eliminata /colaboratori/tambal/ (redirect + noindex)

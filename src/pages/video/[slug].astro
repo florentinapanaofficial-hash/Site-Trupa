@@ -31,7 +31,7 @@ const { video } = Astro.props as {
     youtubeId: string;
     youtubeUrl?: string;
     category?: string;
-    uploadDate?: string;
+    uploadDate: string;
     description: string;
   };
 };
@@ -55,7 +55,7 @@ const videoJsonLd = {
   name: video.title,
   description: video.description,
   thumbnailUrl: ogImage,
-  uploadDate: video.uploadDate ?? '2024-01-01',
+  uploadDate: video.uploadDate,
   embedUrl: `https://www.youtube.com/embed/${video.youtubeId}`,
   contentUrl: youtubeUrl,
   publisher: {
