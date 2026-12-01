@@ -6,11 +6,11 @@
 
 ## Stack Tehnologic
 
-- **Framework:** Astro 4 (hybrid output) + `@astrojs/node` (middleware mode)
+- **Framework:** Astro 7 (`output: 'static'` + rute la cerere) + `@astrojs/cloudflare` (Workers)
 - **Styling:** TailwindCSS 3 + PostCSS
-- **Server:** `server.mjs` — sirv (fișiere pre-comprimate .br/.gz) + compression (SSR fallback) + OWASP headers
-- **Deploy:** Railway (`railway.toml`)
-- **Build:** `npm run build` = `astro build && node scripts/compress.mjs`
+- **Runtime:** Cloudflare Workers — fișierele statice din `dist/client` (headere din `_headers`), SSR/API prin Worker (`src/middleware.ts`)
+- **Deploy:** Cloudflare Workers (`wrangler.jsonc`, worker `site-trupa`, rută `www.florentinapanaofficial.ro/*`) prin GitHub Actions la push pe `main`
+- **Build:** `npm run build` = `astro build && node scripts/compress.mjs && node scripts/cloudflare-headers.mjs`
 
 ---
 
@@ -74,6 +74,7 @@
 
 ### 🟡 6. Verificare înainte de deploy
 - `npx astro build` — ZERO erori obligatoriu
+- `npm run test:worker` — după build: smoke test în workerd (headere, redirecturi, SSR, API) + `wrangler deploy --dry-run`
 - `npm run seo:weekly` — revizie săptămânală obligatorie: `0 FAIL | 0 WARN`, linkuri valide și teste trecute
 - Warnings `Astro.request.headers` pe pagini prerendered sunt normale
 - Caută linkuri fără trailing slash:
@@ -117,7 +118,9 @@ src/lib/
 └── sanitize-url.ts       ← Sanitizare URL-uri (securitate — NU modifica fără motiv)
 
 scripts/
-├── compress.mjs          ← Compresie .gz + .br
+├── compress.mjs          ← Minificare JS post-build (compresia o face Cloudflare la edge)
+├── cloudflare-headers.mjs ← Generează dist/client/_headers (securitate, CSP, cache)
+├── worker.check.mjs      ← Smoke test în workerd (npm run test:worker)
 ├── optimize-images.js    ← Conversie WebP via sharp
 ├── check-links.mjs       ← Validare linkuri
 ├── qa-check.mjs          ← QA: alt text, linkuri, SEO
@@ -190,10 +193,15 @@ seo-agent/
 
 ---
 
-## Server (`server.mjs`)
+## Cloudflare Workers (`wrangler.jsonc`)
 
-- Ordinea middleware: **sirv → compression → ssrHandler** — NU modifica ordinea
-- Cache-Control: `/_astro/*` = 1 an immutable, `/images/` = 7 zile, `robots.txt` = 1 zi
+- Fișierele statice nu trec prin Worker: headerele lor vin din `dist/client/_headers`, generat de `scripts/cloudflare-headers.mjs` cu CSP-ul din `src/lib/csp.mjs`. Nu edita `_headers` în `dist/`; linia CSP trebuie să rămână sub 2000 de caractere.
+- Redirecturile statice (`/index.html`, `/index.php`, `/sitemap.xml`) sunt în `public/_redirects`; paginile vechi rămân redirecturi SSR 301 în `src/pages/`.
+- Cache-Control: `/_astro/*` = 1 an immutable, `/images/` = 1 an, `/videos/` = 7 zile, HTML = 60 s, `robots.txt`/sitemap = 1 zi.
+- Codul de runtime (API, SSR, middleware) rulează în workerd: fără `fs`, `sharp` sau DOM; secretele se citesc din `process.env` (`nodejs_compat`), iar lucrul după răspuns se înregistrează cu `locals.cfContext.waitUntil`.
+- Secretele runtime se setează în Worker (`wrangler secret put` / `--secrets-file`), nu în Git. Variabilele de build stau în secretul GitHub `BUILD_ENV`.
+- NU elimina din `astro.config.mjs`: `session: false` (fără KV), `prerenderEnvironment: 'node'` (sharp/fs la build), `imageService: 'compile'`, `vite.build.cssTarget: 'esnext'` (altfel CSS-ul global se dublează în fiecare pagină).
+- Domeniu: apex → www și HTTP → HTTPS se fac prin regulile zonei Cloudflare (README → Deploy pe Cloudflare).
 
 ---
 
@@ -214,13 +222,17 @@ seo-agent/
 | Apr 2026 | Forced reflow 17ms (layout thrashing) în `Header.astro` | Inversat ordinea READ/WRITE + `requestAnimationFrame` |
 | Apr 2026 | Contrast insuficient WCAG AA în `Footer.astro` | `text-white/40` → `text-white/70`, linkuri `text-white/60` → `text-white/80` |
 | Apr 2026 | 5 anchor links rupte (`/#membri`, `/#contact`) | Înlocuit cu `/membri/`, `/contact/` în saxofon.astro, tambal.astro, blog/[slug].astro |
+| Dec 2026 | Migrare Railway → Cloudflare Workers: CSS global inlinat de două ori (target CSS diferit între Worker și prerender) | `vite.build.cssTarget: 'esnext'` în `astro.config.mjs` |
 
 ---
 
 ## Comenzi Utile
 
 ```bash
-npm run build                                    # Build complet (astro + compresie)
+npm run build                                    # Build complet (astro + minificare JS + _headers)
+npm run preview                                  # Build-ul local în workerd (wrangler dev) pe :4321
+npm run test:worker                              # Smoke test workerd + wrangler deploy --dry-run
+npm run deploy                                   # Build + wrangler deploy (în mod normal deploy-ul îl face GitHub Actions)
 node seo-agent/seo-analyzer.js                  # Oportunități SEO din GSC
 node seo-agent/keyword-harvester.js "keyword"   # Recoltare keywords Google Autocomplete
 node scripts/optimize-images.js                 # Conversie imagini brute → WebP

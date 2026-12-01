@@ -28,7 +28,7 @@ La sfârșitul ORICĂREI sesiuni în care s-a modificat cod sau conținut, Ferra
 1. `npx astro check` — confirmare 0/0/0
 2. `git add -A` — adaugă toate modificările
 3. `git commit -m "descriere concisă a ce s-a făcut"` — mesaj clar în română
-4. `git push origin main` — trimite pe Railway
+4. `git push origin main` — pornește deploy-ul pe Cloudflare Workers (GitHub Actions: build, audit SEO, teste, deploy)
 5. Actualizează `3-Jurnal-Actiuni.md` cu ce s-a rezolvat în sesiunea curentă
 
 **Claudiu nu trebuie să facă nimic. Ferrari se ocupă de tot.**

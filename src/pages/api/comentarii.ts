@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
-import DOMPurify from 'isomorphic-dompurify';
 import { requireSupabaseAdmin } from '../../lib/supabase';
 import { checkOrigin } from '../../lib/cors.js';
+import { sanitizeText } from '../../lib/sanitize-text';
 import { secureLogger } from '../../lib/secure-logger.js';
 
 export const prerender = false;
@@ -125,10 +125,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   const numeUtilizator = typeof numeUtilizatorRaw === 'string' ? numeUtilizatorRaw.trim() : '';
   const rawComentariu = typeof textComentariuRaw === 'string' ? textComentariuRaw.trim() : '';
-  const textComentariu = DOMPurify.sanitize(rawComentariu, {
-    ALLOWED_TAGS: [],
-    ALLOWED_ATTR: [],
-  }).trim();
+  const textComentariu = sanitizeText(rawComentariu);
 
   if (!postId || !numeUtilizator) {
     return jsonResponse({ error: 'Campurile post_id si nume_utilizator sunt obligatorii.' }, 400, cors.origin);

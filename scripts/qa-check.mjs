@@ -72,12 +72,12 @@ t('comentarii: 403 cors block POST', com.includes("status: 403") && com.includes
 t('comentarii: 403 cors block GET', (com.match(/403/g) || []).length >= 2);
 t('comentarii: Vary: Origin', com.includes("'Vary': 'Origin'"));
 t('comentarii: rate limit 429', com.includes('429'));
+t('comentarii: sanitizare fără DOM (Workers)', com.includes('sanitizeText(') && !com.includes('dompurify'));
 t('upload: checkOrigin import', upl.includes("from '../../lib/cors.js'"));
 t('upload: OPTIONS handler', upl.includes('export const OPTIONS'));
 t('upload: 403 cors block', upl.includes("status: 403"));
-t('upload: rate limit 429', upl.includes('429'));
-t('upload: MIME validation', upl.includes('ALLOWED_MIME_TYPES'));
-t('upload: size limit 5MB', upl.includes('5 * 1024 * 1024'));
+t('upload: dezactivat explicit (410)', upl.includes('410'));
+t('upload: fără API Node (fs/sharp)', !/node:fs|from 'sharp'/.test(upl));
 
 console.log('\n=== 9) GA4 events (contact page) ===');
 t('click_phone (contact page)', con.includes('click_phone'));

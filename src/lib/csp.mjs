@@ -1,5 +1,7 @@
-// Politică CSP unică, folosită atât de middleware Astro (SSR) cât și de server.mjs
-// (fișiere statice servite prin sirv) — evită desincronizarea celor două puncte de aplicare.
+// Politică CSP unică, folosită atât de middleware Astro (răspunsuri SSR) cât și de
+// scripts/cloudflare-headers.mjs (fișiere statice, prin dist/client/_headers) — evită
+// desincronizarea celor două puncte de aplicare. Cloudflare ignoră liniile _headers
+// mai lungi de 2000 de caractere, așa că buildul eșuează dacă CSP-ul depășește limita.
 export const CONTENT_SECURITY_POLICY = [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://cdn.jsdelivr.net https://www.youtube.com https://s.ytimg.com https://embed.cloudflarestream.com https://connect.facebook.net https://analytics.tiktok.com",
