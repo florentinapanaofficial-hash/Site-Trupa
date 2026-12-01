@@ -5,7 +5,9 @@ import BackButton from '../components/BackButton.astro';
 import { sanitizeUrl } from '../lib/sanitize-url';
 import YoutubeEmbed from '../components/YoutubeEmbed.astro';
 
-const { tvAppearances, brand } = siteContent;
+const { tvAppearances, brand, videos } = siteContent;
+// Data reală de publicare pe YouTube vine din galeria video; un clip fără dată nu primește VideoObject.
+const uploadDates = new Map(videos.map((video) => [video.youtubeId, video.uploadDate]));
 
 const getYoutubeId = (url: string) => {
   const match = url.match(/(?:v=|youtu\.be\/)([^&?/]+)/);
@@ -21,7 +23,8 @@ const videoObjectsLd = {
   itemListElement: tvAppearances
     .map((item, idx) => {
       const ytId = getYoutubeId(item.videoUrl);
-      if (!ytId) return null;
+      const uploadDate = uploadDates.get(ytId);
+      if (!ytId || !uploadDate) return null;
       return {
         '@type': 'ListItem',
         position: idx + 1,
@@ -30,7 +33,7 @@ const videoObjectsLd = {
           name: item.show || `Apariție TV #${idx + 1}`,
           description: item.note || `Moment live de la ${item.channel} (${item.year})`,
           thumbnailUrl: `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`,
-          uploadDate: `${item.year}-01-01`,
+          uploadDate,
           embedUrl: `https://www.youtube.com/embed/${ytId}`,
           url: item.videoUrl,
           publisher: {

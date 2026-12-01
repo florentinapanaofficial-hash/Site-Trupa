@@ -35,7 +35,7 @@
 - Dacă auditul raportează FAIL, rezolvă problemele SEO înainte de a închide sesiunea; nu ignora rezultatul și nu modifica auditul pentru a ascunde o problemă reală.
 - După orice modificare care poate afecta pagini, conținut, imagini, linkuri, layout sau metadata, rulează din nou `npm run seo:check`.
 - La final, notează în `cheia-ferrari/3-Jurnal-Actiuni.md` rezultatul auditului (`pagini verificate`, `FAIL`, `WARN`) împreună cu fișierele modificate.
-- Auditul este local și verifică output-ul din `dist/client`: title, description, canonical, H1, OpenGraph, Twitter Cards, alt text, trailing slash și sitemap.
+- Auditul este local și verifică output-ul din `dist/client`: title, description, canonical, H1, OpenGraph, Twitter Cards, alt text, trailing slash și sitemap (fără URL-uri blocate în `robots.txt`, `noindex` sau redirect — GSC le raportează ca erori).
 
 ### 🔴 1. Trailing Slash pe toate linkurile interne
 - Site-ul are `trailingSlash: 'always'` în `astro.config.mjs`
@@ -161,6 +161,7 @@ seo-agent/
 ### Date Structurate și Măsurarea Rezultatelor
 - JSON-LD trebuie să descrie fidel serviciile, ofertele și informațiile vizibile pe pagină. Nu inventa prețuri, ratinguri, disponibilitate sau alte date; nu promite afișarea de rich results.
 - Pentru servicii rezervate în funcție de data evenimentului, nu declara `Offer.availability` ca `InStock` generic dacă disponibilitatea nu este confirmată pentru datele respective. Omite proprietatea când starea nu poate fi verificată; folosește date exacte doar dacă există o sursă actualizată.
+- `VideoObject.uploadDate` este data reală de publicare a clipului (de pe YouTube), ISO 8601 cu oră și fus orar. În `siteContent.videos` fiecare `youtubeId` apare o singură dată; regulile sunt verificate de `scripts/site-videos.test.cjs`. Evenimentele private (nunți) nu primesc `offers`.
 - `npm run seo:check` și `npm run seo:audit` validează output-ul tehnic local, nu poziții, trafic, CTR sau conversii. Nu raporta o îmbunătățire de ranking fără date comparative din Google Search Console.
 - Când evaluezi impactul SEO după publicare, notează intervalul și interogările/paginile comparate; revino la GSC după 2–4 săptămâni și separă rezultatele observate de ipoteze și oportunități.
 - În jurnal, consemnează limitele metadata, rezultatul exact al auditului, măsurătorile GSC disponibile și ce rămâne de verificat după publicare. Oportunitățile afișate de `seo-analyzer.js` sunt recomandări, nu rezultate deja obținute.
@@ -196,7 +197,7 @@ seo-agent/
 ## Cloudflare Workers (`wrangler.jsonc`)
 
 - Fișierele statice nu trec prin Worker: headerele lor vin din `dist/client/_headers`, generat de `scripts/cloudflare-headers.mjs` cu CSP-ul din `src/lib/csp.mjs`. Nu edita `_headers` în `dist/`; linia CSP trebuie să rămână sub 2000 de caractere.
-- Redirecturile statice (`/index.html`, `/index.php`, `/sitemap.xml`) sunt în `public/_redirects`; paginile vechi rămân redirecturi SSR 301 în `src/pages/`.
+- Redirecturile statice (`/index.html`, `/index.php`, `/sitemap.xml` și paginile `/video/` eliminate, cu și fără slash final) sunt în `public/_redirects`; paginile vechi rămân redirecturi SSR 301 în `src/pages/`.
 - Cache-Control: `/_astro/*` = 1 an immutable, `/images/` = 1 an, `/videos/` = 7 zile, HTML = 60 s, `robots.txt`/sitemap = 1 zi.
 - Codul de runtime (API, SSR, middleware) rulează în workerd: fără `fs`, `sharp` sau DOM; secretele se citesc din `process.env` (`nodejs_compat`), iar lucrul după răspuns se înregistrează cu `locals.cfContext.waitUntil`.
 - Secretele runtime se setează în Worker (`wrangler secret put` / `--secrets-file`), nu în Git. Variabilele de build stau în secretul GitHub `BUILD_ENV`.
@@ -223,6 +224,8 @@ seo-agent/
 | Apr 2026 | Contrast insuficient WCAG AA în `Footer.astro` | `text-white/40` → `text-white/70`, linkuri `text-white/60` → `text-white/80` |
 | Apr 2026 | 5 anchor links rupte (`/#membri`, `/#contact`) | Înlocuit cu `/membri/`, `/contact/` în saxofon.astro, tambal.astro, blog/[slug].astro |
 | Dec 2026 | Migrare Railway → Cloudflare Workers: CSS global inlinat de două ori (target CSS diferit între Worker și prerender) | `vite.build.cssTarget: 'esnext'` în `astro.config.mjs` |
+| Dec 2026 | GSC: `/admin/` în sitemap, deși era blocat în `robots.txt` | Filtru sitemap pentru zonele din `robots.txt`; `seo-audit.mjs` verifică sitemap-ul |
+| Dec 2026 | GSC Video: `uploadDate` fără oră și fus orar, date diferite de YouTube, 4 clipuri dublate | Date reale de pe YouTube în ISO cu fus orar, dubluri eliminate cu 301 în `_redirects`, `site-videos.test.cjs` |
 
 ---
 

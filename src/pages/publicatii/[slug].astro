@@ -49,10 +49,28 @@ export async function getStaticPaths() {
   const filteredLocal = localPaths.filter((p: { params: { slug: string } }) => !supabaseSlugs.has(p.params.slug));
   const filteredJsonBlog = jsonBlogPaths.filter((p: { params: { slug: string } }) => !supabaseSlugs.has(p.params.slug));
 
-  return [...supabasePaths, ...filteredJsonBlog, ...filteredLocal];
+  const paths = [...supabasePaths, ...filteredJsonBlog, ...filteredLocal];
+
+  // „Citește și”: inel pe articolele sortate de la cel mai nou; fiecare trimite spre
+  // următoarele 3, deci fiecare articol primește exact 3 linkuri interne din alte articole.
+  const summarize = ({ params, props }: any) => {
+    if (props.type === 'local') return { slug: params.slug, title: props.item.data.titlu, date: props.item.data.dataPublicarii };
+    if (props.type === 'jsonBlog') return { slug: params.slug, title: props.item.title, date: props.item.date };
+    return { slug: params.slug, title: props.item.titlu, date: props.item.created_at };
+  };
+  const timeOf = (date: unknown) => new Date(date as string).getTime() || 0;
+  const ring = paths.map(summarize).sort((a, b) => timeOf(b.date) - timeOf(a.date) || a.slug.localeCompare(b.slug));
+  const relatedCount = Math.min(3, ring.length - 1);
+
+  return paths.map((path: any) => {
+    const index = ring.findIndex((article) => article.slug === path.params.slug);
+    const related = Array.from({ length: relatedCount }, (_, offset) => ring[(index + offset + 1) % ring.length])
+      .map(({ slug, title }) => ({ slug, title }));
+    return { ...path, props: { ...path.props, related } };
+  });
 }
 
-const { type, item } = Astro.props;
+const { type, item, related = [] } = Astro.props;
 const { brand } = siteContent;
 
 let pageTitle = '';
@@ -277,6 +295,17 @@ const supabaseParagraphs = (type === 'supabase' && !supabaseIsHtml)
         })}
       </div>
 
+      {related.length > 0 && (
+        <nav class="pub-related" aria-labelledby="pub-related-title">
+          <h2 id="pub-related-title" class="pub-related__title">Citește și</h2>
+          <ul class="pub-related__list">
+            {related.map((article: { slug: string; title: string }) => (
+              <li><a href={`/publicatii/${article.slug}/`} class="pub-related__link">{article.title}</a></li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
       {/* ═══ Share bar — distribuire socială + backlink SEO ═══ */}
       <aside class="pub-share" aria-label="Distribuie acest articol">
         <div class="pub-share__head">
@@ -464,6 +493,51 @@ const supabaseParagraphs = (type === 'supabase' && !supabaseIsHtml)
       height: 1px;
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
       margin: 2.2rem 0;
+    }
+
+    /* ═══ Citește și ═══ */
+    .pub-related {
+      max-width: 50rem;
+      margin: 2rem auto 0;
+      padding: 1.4rem clamp(1.1rem, 3vw, 2rem);
+      border-radius: 1.5rem;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pub-related__title {
+      margin: 0 0 0.8rem;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.15rem;
+      color: #fff9ef;
+      letter-spacing: 0.02em;
+    }
+
+    .pub-related__list {
+      display: grid;
+      gap: 0.55rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .pub-related__link {
+      display: block;
+      min-height: 44px;
+      padding: 0.7rem 1rem;
+      border-radius: 0.9rem;
+      border: 1px solid rgba(242, 204, 127, 0.18);
+      background: rgba(255, 255, 255, 0.03);
+      color: #f2cc7f;
+      line-height: 1.45;
+      text-decoration: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .pub-related__link:hover,
+    .pub-related__link:focus-visible {
+      border-color: rgba(242, 204, 127, 0.45);
+      background: rgba(242, 204, 127, 0.08);
     }
 
     /* ═══ Share bar ═══ */

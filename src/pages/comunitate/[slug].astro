@@ -120,15 +120,26 @@ const coupleOgImage = couple.coverPhoto
   ? encodeURI(decodeURI(couple.coverPhoto.startsWith('http') ? couple.coverPhoto : `${SITE}${couple.coverPhoto}`))
   : undefined;
 
+// Ora și starea vin din realMoments (aceeași nuntă, legată prin blogSlug). Fără `offers`:
+// o nuntă privată nu are bilete sau preț public.
+const moment = siteContent.realMoments.events.find((ev) => ev.blogSlug === couple.blogSlug);
 const eventLd = {
   '@context': 'https://schema.org',
   '@type': 'Event',
   name: `Nuntă ${couple.names}`,
-  startDate: couple.isoDate,
+  startDate: moment?.startDate ?? couple.isoDate,
+  ...(moment?.endDate && { endDate: moment.endDate }),
+  eventStatus: moment?.eventStatus ?? 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
   location: {
     '@type': 'Place',
     name: couple.locationName,
     address: couple.locationAddress,
+  },
+  ...(coupleOgImage && { image: coupleOgImage }),
+  organizer: {
+    '@type': 'Person',
+    name: couple.names,
   },
   performer: {
     '@type': 'MusicGroup',
