@@ -226,9 +226,18 @@
       "description": "Colaj exploziv de folclor și ritmuri de petrecere din zona Munteniei. De la muzică oltenească la hore de mână, garantăm distracția la cote maxime. Sonorizarea asigurată de sistemul Dynacord oferă o claritate deosebită, completând perfect prestația live a trupei noastre."
     },
     {
+      "title": "Populară: Joacă omule și cântă",
+      "youtubeId": "7MQIWMj_W0g",
+      "youtubeUrl": "https://www.youtube.com/watch?v=7MQIWMj_W0g",
+      "category": "petrecere",
+      "uploadDate": "2023-05-28T08:42:39-07:00",
+      "description": "„Joacă omule și cântă”, cântec din repertoriul propriu al Florentinei Pană, solista principală a formației: o piesă populară despre joc, cântec și voie bună."
+    },
+    {
       "title": "Muzică ușoară - moment live",
       "youtubeId": "xdcdjAtxZlA",
       "youtubeUrl": "https://www.youtube.com/watch?v=xdcdjAtxZlA",
+      "thumbnailUrl": "https://img.youtube.com/vi/xdcdjAtxZlA/hqdefault.jpg",
       "category": "usoara-diverse",
       "uploadDate": "2021-07-30T05:59:11-07:00",
       "description": "Eleganță și rafinament pentru primirea invitaților sau valsul mirilor. Un moment live de muzică ușoară românească și internațională, interpretat cu emoție și profesionalism, aducând un plus de magie oricărei recepții."
@@ -237,33 +246,68 @@
       "title": "Muzică ușoară - atmosferă live",
       "youtubeId": "FyrQQqFMZvg",
       "youtubeUrl": "https://www.youtube.com/watch?v=FyrQQqFMZvg",
+      "thumbnailUrl": "https://img.youtube.com/vi/FyrQQqFMZvg/hqdefault.jpg",
       "category": "usoara-diverse",
       "uploadDate": "2021-07-26T07:55:53-07:00",
       "description": "Concert live cu cele mai iubite cover-uri pop, dance și hituri internaționale. O selecție diversificată care îmbină perfect nostalgia pieselor clasice cu energia muzicii moderne. Performanță vocală de top pentru un eveniment premium."
     },
     {
-      "title": "Muzică ușoară - voce și instrumente",
+      "title": "Manele live: cover Te ador iubire",
+      "youtubeId": "i7L2W98R5a0",
+      "youtubeUrl": "https://www.youtube.com/watch?v=i7L2W98R5a0",
+      "category": "tineret-manele",
+      "uploadDate": "2026-08-10T00:52:31-07:00",
+      "description": "Fragment din show-ul live de manele: Florentina Pană cântă un cover după „Te ador iubire”. La nunți și petreceri includem manele la cerere, dozate după invitați și după energia serii."
+    },
+    {
+      "title": "Manele live: cover Satalana",
+      "youtubeId": "KEimXtkZb1M",
+      "youtubeUrl": "https://www.youtube.com/watch?v=KEimXtkZb1M",
+      "category": "tineret-manele",
+      "uploadDate": "2026-08-05T23:37:03-07:00",
+      "description": "Florentina Pană cântă live un cover după „Satalana”, din seria de cover-uri manele a formației. Un moment scurt de petrecere pentru tineret, cu ritm care ridică invitații la dans."
+    },
+    {
+      "title": "La TV: M-a făcut mama așa",
+      "youtubeId": "BfpKO3ZSnEM",
+      "youtubeUrl": "https://www.youtube.com/watch?v=BfpKO3ZSnEM",
+      "category": "aparitii-tv",
+      "uploadDate": "2017-07-04T13:43:08-07:00",
+      "description": "Apariție TV cu Florentina Pană: un cover după „M-a făcut mama așa”, din arhiva video a formației, publicat pe YouTube în iulie 2017."
+    },
+    {
+      "title": "La TV: Copilașii mamei dragi",
+      "youtubeId": "QuiclFbXo1I",
+      "youtubeUrl": "https://www.youtube.com/watch?v=QuiclFbXo1I",
+      "category": "aparitii-tv",
+      "uploadDate": "2017-07-04T13:31:25-07:00",
+      "description": "Florentina Pană cântă la TV un cover după „Copilașii mamei dragi”. Clipul face parte din arhiva video a formației și a fost publicat pe YouTube în iulie 2017."
+    },
+    {
+      "title": "La TV: Astăzi este sărbătoare",
       "youtubeId": "GRwVkbUGVPs",
       "youtubeUrl": "https://www.youtube.com/watch?v=GRwVkbUGVPs",
-      "category": "usoara-diverse",
+      "category": "aparitii-tv",
       "uploadDate": "2017-07-04T13:26:35-07:00",
-      "description": "Un recital captivant ce include influențe muzicale diverse, de la ritmuri grecești și macedonești, la piese latino de succes. O călătorie muzicală live, perfect adaptată pentru a oferi un spectacol complex și memorabil."
+      "description": "Florentina Pană cântă la TV „Astăzi este sărbătoare”. Clip din arhiva video a formației, publicat pe YouTube în iulie 2017."
     },
     {
-      "title": "Tineret - moment live manele",
+      "title": "La TV: Viața mult m-a încercat",
       "youtubeId": "HQfVn98caic",
       "youtubeUrl": "https://www.youtube.com/watch?v=HQfVn98caic",
-      "category": "tineret-manele",
+      "thumbnailUrl": "https://img.youtube.com/vi/HQfVn98caic/hqdefault.jpg",
+      "category": "aparitii-tv",
       "uploadDate": "2017-05-01T00:15:34-07:00",
-      "description": "Show exploziv dedicat tineretului, cu cele mai tari hituri și ritmuri de manele cântate exclusiv live. Știm exact cum să menținem energia la maximum, creând o atmosferă de club direct la nunta ta. Distracție garantată până dimineața!"
+      "description": "Florentina Pană cântă la TV „Viața mult m-a încercat”, cântec popular din repertoriul propriu. Piesa amintește de viața de la țară, de copilărie și de clipele grele prin care trecem cu toții."
     },
     {
-      "title": "Tineret - energie și atmosferă",
-      "youtubeId": "7MQIWMj_W0g",
-      "youtubeUrl": "https://www.youtube.com/watch?v=7MQIWMj_W0g",
-      "category": "tineret-manele",
-      "uploadDate": "2023-05-28T08:42:39-07:00",
-      "description": "Ritmuri orientale și manele de top într-o interpretare live senzațională. Momentul perfect al serii pentru a ridica toată sala în picioare. Interacțiune excelentă cu publicul și o dinamică muzicală care nu te lasă să stai la masă."
+      "title": "La TV: Am un dor la inimioară",
+      "youtubeId": "dOn0HqAW04A",
+      "youtubeUrl": "https://www.youtube.com/watch?v=dOn0HqAW04A",
+      "thumbnailUrl": "https://img.youtube.com/vi/dOn0HqAW04A/hqdefault.jpg",
+      "category": "aparitii-tv",
+      "uploadDate": "2017-05-01T00:10:18-07:00",
+      "description": "Florentina Pană cântă la TV „Am un dor la inimioară”, cântec popular din repertoriul propriu. Clipul a fost publicat pe YouTube în mai 2017."
     }
   ],
   "videoAdmin": {
@@ -358,28 +402,19 @@
   },
   "tvAppearances": [
     {
-      "channel": "Televiziune Națională",
-      "show": "Emisiune de divertisment - Invitat special",
-      "year": "2025",
-      "note": "Moment live cu repertoriu popular și de petrecere.",
-      "videoUrl": "https://www.youtube.com/watch?v=HQfVn98caic",
-      "logo": ""
+      "videoUrl": "https://www.youtube.com/watch?v=BfpKO3ZSnEM"
     },
     {
-      "channel": "Post Regional",
-      "show": "Gala Muzicii Live",
-      "year": "2024",
-      "note": "Recital în formulă completă, transmis în direct.",
-      "videoUrl": "https://www.youtube.com/watch?v=7MQIWMj_W0g",
-      "logo": ""
+      "videoUrl": "https://www.youtube.com/watch?v=QuiclFbXo1I"
     },
     {
-      "channel": "Canal TV Cultural",
-      "show": "Portret de Artist",
-      "year": "2023",
-      "note": "Interviu + moment acustic în studio.",
-      "videoUrl": "https://www.youtube.com/watch?v=GRwVkbUGVPs",
-      "logo": ""
+      "videoUrl": "https://www.youtube.com/watch?v=GRwVkbUGVPs"
+    },
+    {
+      "videoUrl": "https://www.youtube.com/watch?v=HQfVn98caic"
+    },
+    {
+      "videoUrl": "https://www.youtube.com/watch?v=dOn0HqAW04A"
     }
   ],
   "services": [

@@ -24,6 +24,10 @@ interface Couple {
   recommendationSource: string;
   danceVideoUrl: string;
   capcutMontageUrl?: string;
+  /** Poster 9:16 pentru montajul servit direct ca fișier video (ex. din R2). */
+  montagePoster?: string;
+  /** Meta description propriu; altfel se generează din nume și oraș. */
+  metaDescription?: string;
   photos: string[];
   blogSlug: string;
   uploadToken: string;
@@ -61,6 +65,8 @@ function extractYouTubeId(input: string) {
 }
 
 const youtubeId = extractYouTubeId(couple.danceVideoUrl || '');
+// Montajul poate fi un clip YouTube (iframe) sau un fișier video servit direct, de exemplu din R2.
+const montageIsVideoFile = /\.(mp4|webm)(?:[?#]|$)/i.test(couple.capcutMontageUrl || '');
 
 let montageEmbedUrl = '';
 let montageYoutubeId = '';
@@ -112,7 +118,7 @@ const danceFallbackThumb = (youtubeId || montageYoutubeId)
   : '';
 
 const pageTitle = `${couple.names} — Povestea lor | ${brand.name}`;
-const pageDescription = `Descoperă povestea de dragoste a perechii ${couple.names} din ${couple.city}. Recomandare, galerie foto și dansul mirilor — ${brand.name}.`;
+const pageDescription = couple.metaDescription || `Descoperă povestea de dragoste a perechii ${couple.names} din ${couple.city}. Recomandare, galerie foto și dansul mirilor — ${brand.name}.`;
 
 const SITE = 'https://www.florentinapanaofficial.ro';
 const pageUrl = `${SITE}/comunitate/${couple.slug}/`;
@@ -178,7 +184,7 @@ const reviewLd = {
     <meta property="og:url" content={pageUrl} />
     <meta property="og:type" content="article" />
     <script is:inline type="application/ld+json" data-schema="event" set:html={JSON.stringify(eventLd)} />
-    <script is:inline type="application/ld+json" data-schema="review" set:html={JSON.stringify(reviewLd)} />
+    {couple.recommendation && <script is:inline type="application/ld+json" data-schema="review" set:html={JSON.stringify(reviewLd)} />}
   </Fragment>
 
   <main class="couple-page">
@@ -264,14 +270,25 @@ const reviewLd = {
       {couple.capcutMontageUrl ? (
         <div class="couple-montage" data-montage-wrapper>
           <div class="couple-montage__phone">
-            <iframe
-              src={montageEmbedUrl}
-              title={`Montaj foto — ${couple.names}`}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen
-              referrerpolicy="strict-origin-when-cross-origin"
-              loading="lazy"
-            ></iframe>
+            {montageIsVideoFile ? (
+              <video
+                src={couple.capcutMontageUrl}
+                poster={couple.montagePoster || couple.coverPhoto}
+                controls
+                preload="none"
+                playsinline
+                aria-label={`Montaj foto — ${couple.names}`}
+              ></video>
+            ) : (
+              <iframe
+                src={montageEmbedUrl}
+                title={`Montaj foto — ${couple.names}`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"
+                loading="lazy"
+              ></iframe>
+            )}
           </div>
           <div class="couple-montage__actions">
             <button type="button" class="couple-montage__fullscreen" data-montage-fullscreen>
@@ -300,14 +317,16 @@ const reviewLd = {
       </div>
     </section>
 
-    <!-- 4. Recomandarea lor -->
-    <CoupleRecommendation
-      recommendation={couple.recommendation}
-      names={couple.names}
-      recommendationSource={couple.recommendationSource}
-      accentColor={couple.accentColor}
-      accentGlow={couple.accentGlow}
-    />
+    <!-- 4. Recomandarea lor (doar dacă mirii au lăsat-o) -->
+    {couple.recommendation && (
+      <CoupleRecommendation
+        recommendation={couple.recommendation}
+        names={couple.names}
+        recommendationSource={couple.recommendationSource}
+        accentColor={couple.accentColor}
+        accentGlow={couple.accentGlow}
+      />
+    )}
 
     <!-- 5. Elemente promoționale -->
     <section class="couple-section" id="promovare" style={`--section-accent: ${couple.accentColor};`}>
@@ -387,7 +406,7 @@ const reviewLd = {
 
         var button = document.querySelector('[data-montage-fullscreen]');
         var wrapper = document.querySelector('[data-montage-wrapper]');
-        var iframe = wrapper ? wrapper.querySelector('iframe') : null;
+        var iframe = wrapper ? wrapper.querySelector('iframe, video') : null;
         var hasDance = danceButton && danceWrapper;
         var hasMontage = button && wrapper;
         if (!hasDance && !hasMontage) return;
@@ -1138,10 +1157,13 @@ const reviewLd = {
     }
   }
 
-  .couple-montage__phone iframe {
+  .couple-montage__phone iframe,
+  .couple-montage__phone video {
+    display: block;
     width: 100%;
     height: 100%;
     border: none;
+    object-fit: cover;
   }
 
   .couple-montage__actions {

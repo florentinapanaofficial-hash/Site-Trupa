@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import VideoFacade from '../components/VideoFacade.astro';
 import siteContent from '../data/siteContent.json';
 import seo from '../data/seo-content.json';
+import { videoThumbnailUrl } from '../lib/video-thumbnail';
 import BackButton from '../components/BackButton.astro';
 import evenimentLiveImg from '../assets/hp-eveniment-live.webp';
 import scenaPanoramicaImg from '../assets/hp-scena-panoramica.webp';
@@ -29,6 +30,7 @@ const videos = siteContent.videos.map((video, index) => ({
   uploadDate: video.uploadDate,
   description: video.description,
   slug: `${slugify(video.title)}-${video.youtubeId.toLowerCase()}`,
+  thumbnailUrl: videoThumbnailUrl(video),
   imageSrc: coverImages[index % coverImages.length],
 }));
 
@@ -37,6 +39,7 @@ const categoryLabels: Record<string, string> = {
   petrecere: 'Petrecere',
   'usoara-diverse': 'Ușoară-Diverse',
   'tineret-manele': 'Tineret-Manele',
+  'aparitii-tv': 'Apariții TV',
   instrumentala: 'Instrumentală',
 };
 const videoCategories = [...new Set(videos.map((video) => video.category))].map((id) => ({
@@ -82,10 +85,7 @@ const videoCollectionLd = {
         '@type': 'VideoObject',
         name: v.title,
         description: v.description,
-        thumbnailUrl: [
-          `https://img.youtube.com/vi/${v.youtubeId}/maxresdefault.jpg`,
-          `https://img.youtube.com/vi/${v.youtubeId}/hqdefault.jpg`,
-        ],
+        thumbnailUrl: [...new Set([v.thumbnailUrl, `https://img.youtube.com/vi/${v.youtubeId}/hqdefault.jpg`])],
         uploadDate: v.uploadDate,
         contentUrl: v.youtubeUrl,
         embedUrl: `https://www.youtube.com/embed/${v.youtubeId}`,

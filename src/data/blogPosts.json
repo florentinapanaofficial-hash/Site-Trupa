@@ -825,6 +825,98 @@
           "text": "„Te iubesc foarte mult și am să fiu lângă tine în orice situație a vieții. Nu am să te las niciodată, dragul meu soț!” – Cristina"
         }
       ]
+    },
+    {
+      "slug": "nelida-si-iulian-povestea-noastra",
+      "category": "💍 Povești Reale",
+      "categoryAccent": "rose",
+      "title": "Nelida și Iulian — Povestea noastră",
+      "excerpt": "Nelida și Iulian ne-au spus, cu vorbele lor, povestea care i-a adus în fața altarului pe 3 octombrie 2026. Citește-o și lasă-te inspirat!",
+      "coverImage": "/Blog/nelida-si-iulian.webp",
+      "ogImage": "/images/og-nelida-si-iulian-1200x630.jpg",
+      "coverEmoji": "🍂",
+      "readTime": "2 min",
+      "date": "2026-12-02",
+      "author": "Florentina Pană",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Nelida și Iulian și-au unit destinele pe 3 octombrie 2026, la Orhideea Events din Pitești, iar noi am avut bucuria să le cântăm la nuntă. Ne-au încredințat povestea lor, spusă chiar de ei:"
+        },
+        {
+          "type": "heading",
+          "text": "🍂 Totul a început în toamna lui 2023"
+        },
+        {
+          "type": "paragraph",
+          "text": "Povestea noastră a prins viață în toamna anului 2023, atunci când destinul a așezat lucrurile exact așa cum trebuia. Din acea clipă, am început să scriem împreună cel mai frumos capitol al vieții noastre, un capitol din care s-a născut cel mai de preț dar: copilul nostru. ❤️"
+        },
+        {
+          "type": "heading",
+          "text": "💍 Octombrie, luna legământului"
+        },
+        {
+          "type": "paragraph",
+          "text": "Am ales octombrie ca lună a legământului nostru, pentru că poartă în ea culorile începuturilor noastre și ne amintește de tot ce am clădit braț la braț. Știm că viața nu aduce mereu doar zile senine, dar credem cu tărie că iubirea noastră și familia pe care am format-o merită fiecare luptă."
+        },
+        {
+          "type": "paragraph",
+          "text": "Ne leagă un trecut plin de sens, un suflet de copil care ne întregește și promisiunea unui viitor pe care vrem să-l construim împreună, refuzând să renunțăm vreodată unul la celălalt. Ne dorim să ne regăsim de fiecare dată, să învățăm din greșeli și să ne fim adăpost la bine și la greu."
+        },
+        {
+          "type": "heading",
+          "text": "🙏 Cu Dumnezeu alături"
+        },
+        {
+          "type": "paragraph",
+          "text": "De acum, cu pași încrezători și cu Dumnezeu alături, ne rugăm să primim puterea de a păstra mereu vie lumina a ceea ce avem mai sfânt: iubirea și familia noastră. ❤️"
+        },
+        {
+          "type": "paragraph",
+          "text": "— Nelida și Iulian"
+        },
+        {
+          "type": "heading",
+          "text": "📱 Albumul lor foto"
+        },
+        {
+          "type": "video",
+          "src": "https://media.florentinapanaofficial.ro/povesti-reale/nelida-si-iulian-montaj-foto.mp4",
+          "poster": "/Blog/nelida-si-iulian-montaj-poster.webp",
+          "width": 1080,
+          "height": 1920,
+          "title": "Montaj foto — Nelida și Iulian",
+          "caption": "Montaj cu fotografii din ziua nunții, 3 octombrie 2026."
+        },
+        {
+          "type": "links",
+          "items": [
+            {
+              "href": "/comunitate/nelida-si-iulian/",
+              "label": "💍 Pagina mirilor Nelida și Iulian"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "📸 Mulțumiri fotografului"
+        },
+        {
+          "type": "cta",
+          "text": "Mulțumim lui Alecs Apostu, fotograf din Curtea de Argeș, pentru imaginile din ziua nunții lui Nelida și Iulian. Dacă îți cauți fotograf pentru nuntă, îi găsești lucrările pe pagina lui de Facebook.",
+          "ctaHref": "https://www.facebook.com/share/1E3wHFgkbU/",
+          "ctaText": "Alecs Apostu – fotograf, pe Facebook"
+        },
+        {
+          "type": "cta",
+          "label": "Vrei și tu o nuntă ca a lor?",
+          "text": "Spune-ne data evenimentului și îți trimitem o ofertă în maximum 24 de ore.",
+          "ctaHref": "/rezervare/",
+          "ctaText": "Verifică disponibilitatea",
+          "ctaSecondaryHref": "/galerie-video/",
+          "ctaSecondaryText": "Vezi formația live"
+        }
+      ]
     }
   ]
 }

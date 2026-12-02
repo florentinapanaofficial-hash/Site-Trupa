@@ -43,6 +43,8 @@ const collectionPageLd = {
 };
 
 /* ─── JSON-LD: AggregateRating ─────────────── */
+// Doar cuplurile cu recomandare publicată intră în Review și AggregateRating.
+const reviewedCouples = couples.filter((couple) => couple.recommendation);
 const aggregateRatingLd = {
   '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
@@ -56,20 +58,22 @@ const aggregateRatingLd = {
     addressRegion: 'Argeș',
     addressCountry: 'RO',
   },
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: '5',
-    bestRating: '5',
-    worstRating: '1',
-    reviewCount: String(couples.length),
-  },
-  review: couples.slice(0, 5).map((c) => ({
-    '@type': 'Review',
-    author: { '@type': 'Person', name: c.names },
-    datePublished: c.isoDate,
-    reviewBody: c.recommendation,
-    reviewRating: { '@type': 'Rating', ratingValue: '5', bestRating: '5' },
-  })),
+  ...(reviewedCouples.length > 0 && {
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: '5',
+      bestRating: '5',
+      worstRating: '1',
+      reviewCount: String(reviewedCouples.length),
+    },
+    review: reviewedCouples.slice(0, 5).map((c) => ({
+      '@type': 'Review',
+      author: { '@type': 'Person', name: c.names },
+      datePublished: c.isoDate,
+      reviewBody: c.recommendation,
+      reviewRating: { '@type': 'Rating', ratingValue: '5', bestRating: '5' },
+    })),
+  }),
 };
 
 const schemas = [collectionPageLd, aggregateRatingLd];
