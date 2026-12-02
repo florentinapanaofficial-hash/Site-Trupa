@@ -1,3 +1,25 @@
+## 📝 02 dec 2026 — Remedieri SEO tehnice pentru revista.florentinapanaofficial.ro
+
+**Obiectiv:** GSC raporta subdomeniul `revista.florentinapanaofficial.ro` ca neindexat. Diagnosticul a arătat lipsa `robots.txt` și a sitemap-ului (ambele cereri întorceau HTML-ul homepage-ului, cu 200) și lipsa canonical-ului pe homepage.
+
+**Modificări (repo `revista-florentinapana`, commit `3e6271a` pe `main`):**
+- `astro.config.mjs`: `site: 'https://revista.florentinapanaofficial.ro'` și integrarea `@astrojs/sitemap`.
+- `package.json` / `package-lock.json`: adăugat `@astrojs/sitemap@^3.7.7`.
+- `src/layouts/Layout.astro`: canonical implicit din `Astro.url.pathname` când pagina nu trimite `canonical` ca prop.
+
+**Validări:**
+- `npm run build`: 4 pagini, `sitemap-index.xml` → `sitemap-0.xml` cu 4 URL-uri (`/` + 3 articole).
+- Canonical verificat în `dist/` pe toate cele 4 pagini.
+- Deploy: nu există verificare live încă; pagina trebuie re-verificată după deploy.
+
+**Rămas deschis:**
+- `public/robots.txt` NU există încă: instrumentul `edit` nu creează fișiere noi, iar conținutul nu l-am scris din PowerShell. Live, `/robots.txt` întoarce HTML-ul homepage-ului cu 200. Conținutul planificat: `User-agent: *`, `Allow: /`, `Sitemap: https://revista.florentinapanaofficial.ro/sitemap-index.xml`.
+- Live verificat după build: `/sitemap-index.xml` = 200, `application/xml`, referă `sitemap-0.xml`.
+- Trimiterea sitemap-ului și verificarea proprietății în GSC, pentru subdomeniu.
+- Mesajul exact din GSC („Descoperită – neindexată”, „Crawlată – neindexată” etc.) nu a fost primit. Conținutul subțire (placeholder-e, 2 subiecte) poate fi o cauză reală.
+
+---
+
 ## 📝 02 dec 2026 — Apariții TV reale, live-uri cu date reale și povestea Nelida & Iulian
 
 ### Obiectiv
