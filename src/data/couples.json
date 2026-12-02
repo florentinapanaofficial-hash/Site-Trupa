@@ -20,6 +20,29 @@
             "blogSlug": "cristina-si-manu-povestea-noastra",
             "uploadToken": "tkn_CristinaManu_9y4m2q",
             "driveUploadUrl": ""
+        },
+        {
+            "slug": "nelida-si-iulian",
+            "names": "Nelida și Iulian",
+            "city": "Pitești",
+            "date": "3 Octombrie 2026",
+            "isoDate": "2026-10-03",
+            "locationName": "Orhideea Events",
+            "locationAddress": "Pitești, Argeș, România",
+            "coverPhoto": "/Blog/nelida-si-iulian.webp",
+            "accentColor": "#d4a24c",
+            "accentGlow": "rgba(212,162,76,0.35)",
+            "loveStory": "Împreună din toamna lui 2023, cu un copil care le întregește familia, și-au unit destinele în octombrie, luna începuturilor lor.",
+            "metaDescription": "Nelida și Iulian s-au căsătorit pe 3 octombrie 2026 la Orhideea Events Pitești. Citește povestea lor și vezi albumul foto al nunții!",
+            "recommendation": "",
+            "recommendationSource": "",
+            "danceVideoUrl": "",
+            "capcutMontageUrl": "https://media.florentinapanaofficial.ro/povesti-reale/nelida-si-iulian-montaj-foto.mp4",
+            "montagePoster": "/Blog/nelida-si-iulian-montaj-poster.webp",
+            "photos": [],
+            "blogSlug": "nelida-si-iulian-povestea-noastra",
+            "uploadToken": "",
+            "driveUploadUrl": ""
         }
     ]
 }

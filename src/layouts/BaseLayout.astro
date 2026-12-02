@@ -9,6 +9,8 @@ import '../styles/globals.css';
 
 interface Props {
   title: string;
+  /** Titlul pentru Facebook/Twitter; implicit, același cu <title>, scurtat la 60 de caractere. */
+  ogTitle?: string;
   description: string;
   ogImage?: string;
   ogType?: string;
@@ -23,7 +25,7 @@ interface Props {
   hideFooter?: boolean;
 }
 
-const { title, description, ogType = 'website', ogVideoUrl, ogVideoSecureUrl, ogVideoType = 'text/html', ogVideoWidth = '1280', ogVideoHeight = '720', datePublished, dateModified, noindex = false, hideFooter = false } = Astro.props as Props;
+const { title, ogTitle, description, ogType = 'website', ogVideoUrl, ogVideoSecureUrl, ogVideoType = 'text/html', ogVideoWidth = '1280', ogVideoHeight = '720', datePublished, dateModified, noindex = false, hideFooter = false } = Astro.props as Props;
 
 const SITE_FALLBACK = 'https://www.florentinapanaofficial.ro';
 const site = Astro.site?.toString().replace(/\/$/, '') ?? SITE_FALLBACK;
@@ -55,6 +57,7 @@ const ensureSeoDescription = (value: string) => {
   return normalized.length >= 120 ? normalized : `${normalized}${normalized ? ' ' : ''}${seoDescriptionContext.trim()}`;
 };
 const seoTitle = compactSeoText(title, 60);
+const socialTitle = ogTitle ? compactSeoText(ogTitle, 95) : seoTitle;
 const seoDescription = compactSeoText(ensureSeoDescription(description), 155);
 
 // Fallback pe containerul cunoscut: un PUBLIC_GTM_ID lipsă la build nu trebuie să oprească tracking-ul.
@@ -369,7 +372,7 @@ const breadcrumbLd = {
     {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
 
     <meta property="og:type" content={ogType} />
-    <meta property="og:title" content={seoTitle} />
+    <meta property="og:title" content={socialTitle} />
     <meta property="og:description" content={seoDescription} />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
@@ -385,7 +388,7 @@ const breadcrumbLd = {
     <meta property="og:site_name" content={siteContent.brand.name} />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={seoTitle} />
+    <meta name="twitter:title" content={socialTitle} />
     <meta name="twitter:description" content={seoDescription} />
     <meta name="twitter:image" content={ogImage} />
     <!-- [DE_COMPLETAT] Înlocuiește @florentinapana cu contul real X/Twitter -->

@@ -8,7 +8,7 @@ const livePageDescription = 'Urmărește live stream-urile de la nunți, botezur
 const livePageOgImage = '/images/og-live-1200x630.jpg';
 
 /* Replay-uri sortate descrescător după dată (newest-first) */
-const replays = [...liveReplays].sort((a, b) => b.date.localeCompare(a.date));
+const replays = [...liveReplays].sort((a, b) => Date.parse(b.startDate) - Date.parse(a.startDate));
 ---
 
 <BaseLayout
@@ -278,7 +278,7 @@ const replays = [...liveReplays].sort((a, b) => b.date.localeCompare(a.date));
               </div>
               <div class="p-4">
                 <p class="text-sm font-semibold text-white/90 group-hover:text-amber-400 transition-colors line-clamp-2">{replay.title}</p>
-                <p class="mt-1 text-xs text-white/70">{replay.eventType} — {replay.location}</p>
+                <p class="mt-1 text-xs text-white/70">{replay.eventType}</p>
                 <a
                   href={shareUrl}
                   target="_blank"

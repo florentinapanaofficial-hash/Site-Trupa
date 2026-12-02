@@ -62,7 +62,11 @@ try {
   latestPhotos = [];
 }
 
-const photos = await Promise.all([...latestPhotos, ...basePhotos].map(async (photo) => {
+// Fotografii adăugate manual, cu descriere proprie: cele mai noi primele.
+const curatedPhotos: GalleryPhoto[] = [
+  { src: '/Blog/nelida-si-iulian.webp', alt: 'Nelida și Iulian îmbrățișați în ziua nunții, 3 octombrie 2026, cu voalul miresei luminat de soare. Foto: Alecs Apostu', cat: 'evenimente' },
+];
+const photos = await Promise.all([...curatedPhotos, ...latestPhotos, ...basePhotos].map(async (photo) => {
   const { width, height } = await sharp(path.join(process.cwd(), 'public', decodeURIComponent(photo.src.slice(1)))).metadata();
   if (!width || !height) throw new Error(`Dimensiuni indisponibile pentru ${photo.src}`);
   return { ...photo, width, height };
