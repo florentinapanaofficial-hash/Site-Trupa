@@ -202,12 +202,28 @@
   "shorts": [],
   "videos": [
     {
+      "title": "Muzică populară - cover Izvoraș ce curgi la vale",
+      "youtubeId": "vCNUiTVFHuQ",
+      "youtubeUrl": "https://www.youtube.com/watch?v=vCNUiTVFHuQ",
+      "category": "petrecere",
+      "uploadDate": "2026-08-21T05:20:10-07:00",
+      "description": "Cover după „Izvoraș ce curgi la vale”, urmat de „O bătrână într-o gară”, interpretate live de Formația Florentina Pană. Un fragment de muzică populară potrivit pentru hora și momentele de petrecere de la nuntă."
+    },
+    {
       "title": "Muzică populară - moment live",
       "youtubeId": "aDB9Aa9cFLY",
       "youtubeUrl": "https://www.youtube.com/watch?v=aDB9Aa9cFLY",
       "category": "petrecere",
       "uploadDate": "2025-10-31T03:40:06-07:00",
       "description": "Atmosferă autentică românească la un eveniment privat din Argeș. Sârbe, hore și muzică de pahar interpretate 100% live de Formația Florentina Pană. Un show plin de energie care aduce toți invitații pe ringul de dans, susținut de instrumentiști profesioniști și un sunet impecabil."
+    },
+    {
+      "title": "Muzică populară - hora mare",
+      "youtubeId": "HrLMhaLeXA0",
+      "youtubeUrl": "https://www.youtube.com/watch?v=HrLMhaLeXA0",
+      "category": "petrecere",
+      "uploadDate": "2025-10-05T21:38:41-07:00",
+      "description": "Petrecere românească cu hora mare, interpretată live de Formația Florentina Pană. Un fragment scurt de muzică populară care ridică invitații pe ringul de dans."
     },
     {
       "title": "Muzică populară - energie de petrecere",
@@ -232,6 +248,14 @@
       "category": "petrecere",
       "uploadDate": "2023-05-28T08:42:39-07:00",
       "description": "„Joacă omule și cântă”, cântec din repertoriul propriu al Florentinei Pană, solista principală a formației: o piesă populară despre joc, cântec și voie bună."
+    },
+    {
+      "title": "Muzică ușoară - cover Show-Machedonesc",
+      "youtubeId": "nW84J3eTL_M",
+      "youtubeUrl": "https://www.youtube.com/watch?v=nW84J3eTL_M",
+      "category": "usoara-diverse",
+      "uploadDate": "2026-07-29T03:08:10-07:00",
+      "description": "Cover după „Show-Machedonesc”, interpretat live de Formația Florentina Pană. Un fragment scurt din repertoriul de muzică ușoară, potrivit pentru primirea invitaților, dans sau momente speciale la nuntă."
     },
     {
       "title": "Muzică ușoară - moment live",
