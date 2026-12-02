@@ -1,3 +1,126 @@
+## 📝 02 dec 2026 — Apariții TV reale, live-uri cu date reale și povestea Nelida & Iulian
+
+### Obiectiv
+Claudiu a trimis trei seturi de materiale:
+- cele 5 clipuri care sunt apariții TV;
+- 7 transmisiuni „live de la fața locului”;
+- povestea reală a mirilor Nelida & Iulian (nunta din 3 octombrie 2026), cu poza pentru albumul foto și mulțumiri pentru fotograful Alecs Apostu (Curtea de Argeș).
+
+Mirii vor distribui articolul pe Facebook, ca să aducă trafic pe site.
+
+### Analiză
+- Apariții TV: toate cele 5 clipuri (`BfpKO3ZSnEM`, `QuiclFbXo1I`, `GRwVkbUGVPs`, `HQfVn98caic`, `dOn0HqAW04A`) sunt pe canalul formației, publicate în 2017. Nici titlurile, nici descrierile nu numesc postul TV sau emisiunea. Canalele, emisiunile și anii din `tvAppearances` („Televiziune Națională”, „Gala Muzicii Live”, „Portret de Artist”, 2025/2024/2023) erau inventate.
+- Thumbnail: `maxresdefault.jpg` dă 404 (placeholder gri) la 4 clipuri SD: `HQfVn98caic`, `dOn0HqAW04A`, `xdcdjAtxZlA`, `FyrQQqFMZvg`. `/video/*` (`og:image`, VideoObject, facade) și `/aparitii-tv/` foloseau doar `maxresdefault`.
+- Live: în `liveReplays.json`, cele 3 replay-uri existente aveau date (26/19/12 aprilie), durate (20 min) și locație inventate. Pe YouTube, toate sunt din 2 mai 2026 (3:55, 3:00, 21:05). `uploadDate` era construit ca `${date}T20:00:00+03:00`.
+- Nelida & Iulian:
+  - povestea vine din documentul lor, scrisă la persoana I;
+  - data nunții (3 octombrie 2026) și fotograful (Alecs Apostu – fotograf, Curtea de Argeș) vin din captura WhatsApp trimisă de Claudiu;
+  - textul recenziei de pe Google nu e în folder. Localul (Orhideea Events, Pitești) l-a confirmat ulterior Claudiu;
+  - poza are 1064×1600 (verticală);
+  - `Nelida & Iulian.mp4` e montajul foto (doar poze, 26 s, 1080×1920, 32,4 MiB), nu dansul mirilor. Filmarea dansului nu există încă.
+
+### Modificări
+- `src/data/siteContent.json`:
+  - `videos`: categoria nouă `aparitii-tv` cu cele 5 clipuri, titluri „La TV: <piesă>” și descrieri după YouTube. Aici s-au mutat `HQfVn98caic` (azi-dimineață la Petrecere) și `GRwVkbUGVPs` (avea descrierea inventată „ritmuri grecești, macedonești, latino”), plus 3 clipuri noi. Cele 4 clipuri SD au `thumbnailUrl` cu `hqdefault`. Total: 13 clipuri.
+  - `tvAppearances`: doar `videoUrl` pentru cele 5 clipuri, în ordinea lui Claudiu (cele mai noi primele). `7MQIWMj_W0g` nu mai e apariție TV și rămâne la Petrecere.
+- `src/lib/video-thumbnail.ts` (nou): `videoThumbnailUrl()`, folosit de:
+  - `video/[slug].astro` (`og:image`, VideoObject, facade);
+  - `galerie-video.astro` (ItemList fără URL-uri 404);
+  - `aparitii-tv.astro`.
+- `src/pages/aparitii-tv.astro`:
+  - titlul, descrierea, data și thumbnail-ul vin din `siteContent.videos`;
+  - cardul afișează titlul clipului (`h3`), în locul „Apariție TV #N”;
+  - description nou (141 de caractere, cu CTA), iar H1/H2 nu mai spun „gale”, neconfirmate.
+- `src/pages/galerie-video.astro`: filtrul și rândul „Apariții TV”.
+- `public/_redirects`:
+  - vechiul URL al `GRwVkbUGVPs` („muzica-usoara-voce-si-instrumente”) → `/video/la-tv-astazi-este-sarbatoare-grwvkbugvps/`;
+  - redirectul `HQfVn98caic` de azi-dimineață duce direct la `/video/la-tv-viata-mult-m-a-incercat-hqfvn98caic/`. URL-ul intermediar „populara-…” nu a fost publicat.
+- `src/data/liveReplays.json`: 8 replay-uri, adică cele 7 trimise plus `3b9KYuoTjBA` (de confirmat). Au `startDate`, `uploadDate` și `durationSeconds` reale de pe YouTube, titluri „Live FP Band — <dată>[, oră]”, descrieri factuale, tipul „Live de la fața locului” și nicio locație. Slug-urile existente au rămas, iar cele noi sunt `live-fp-band-eveniment-4…8`.
+- `src/pages/live/replay/[slug].astro`, `src/pages/live.astro`: data în ora României, din `startDate`; `uploadDate` real în VideoObject și în `datePublished`; sortare după ora de start; locația apare doar dacă există.
+- Povestea Nelida & Iulian:
+  - imagini: `public/Blog/nelida-si-iulian.webp` (pipeline `_raw_images` → `optimize-images.js`, 94,6 → 52 KB) și `public/images/og-nelida-si-iulian-1200x630.jpg` (decupaj 1,91:1 pe fețele mirilor, din JPEG-ul original, pentru previzualizarea pe Facebook);
+  - `src/data/blogPosts.json`: articolul `/publicatii/nelida-si-iulian-povestea-noastra/` („💍 Povești Reale”), cu o introducere, textul mirilor neschimbat, montajul foto, mulțumiri pentru Alecs Apostu cu buton spre pagina lui de Facebook (tab nou) și CTA spre `/rezervare/`;
+  - montajul foto: reencodat cu `ffmpeg` (H.264 4,4 Mbps, AAC 128 kbps, `faststart`; 32,4 MiB → 14,3 MB) și urcat în R2, în bucket-ul `audio-site`, la `https://media.florentinapanaofficial.ro/povesti-reale/nelida-si-iulian-montaj-foto.mp4` (`Cache-Control` 7 zile). Varianta locală e în `_raw_videos/` (ignorat de git). Poster `public/Blog/nelida-si-iulian-montaj-poster.webp` (720×1280);
+  - `src/pages/publicatii/[slug].astro`: bloc nou `video` (poster, controale, `preload="none"`, 9:16), ca montajul să nu se descarce înainte de Play;
+  - pagina mirilor `/comunitate/nelida-si-iulian/` (`src/data/couples.json`, adăugați după Cristina & Manu, deci `couples[0]` de pe homepage, `/despre/` și `/cauti-formatie-nunta/` nu se schimbă): Orhideea Events Pitești, 3 octombrie 2026, cover, montajul din R2 cu poster 9:16 și `metaDescription` propriu. `recommendation` rămâne gol până vine textul recenziei de pe Google;
+  - `src/pages/comunitate/[slug].astro`: montajul se redă cu `<video>` (`preload="none"`) când e un fișier `.mp4`/`.webm`. `Review` JSON-LD și blocul „Recomandarea lor” apar doar dacă există text. `metaDescription` e opțional per cuplu;
+  - `src/pages/comunitate/index.astro`: `AggregateRating` și `Review` iau doar cuplurile cu recomandare (`reviewCount` 1, nu 2);
+  - articol: localul în introducere și link spre pagina mirilor;
+  - `src/pages/galerie-foto.astro`: poza mirilor e prima în album (`curatedPhotos`, cu alt propriu);
+  - `src/layouts/BaseLayout.astro` + `src/pages/publicatii/[slug].astro`: prop `ogTitle`, astfel că articolele trimit pe Facebook/Twitter titlul complet, nu `<title>` trunchiat; plus `ogImage` per articol.
+- `.github/copilot-instructions.md`: reguli pentru thumbnail-urile SD, aparițiile TV, replay-urile live și articolele distribuite pe Facebook; rând nou în „Probleme Rezolvate”.
+- Intrarea de azi-dimineață (manele): am corectat afirmația despre thumbnail.
+
+### Validări
+- `npm test`: 112/112, inclusiv redirecturile noi și prezența aparițiilor TV în galerie. `npx astro check`: 0/0/0 pe 100 de fișiere.
+- `npm run seo:check`: build PASS, **72 pagini, sitemap 66 URL-uri, 0 FAIL / 0 WARN** (+3 `/video/`, +5 replay-uri, +1 articol, +1 pagina mirilor).
+- Pagina mirilor: title 58, description 132, `Event` la Orhideea Events (Pitești, 3 octombrie 2026), fără `Review` și fără blocul de recomandare, montajul din R2, „Dansul mirilor” cu mesajul „în curând”. Cristina & Manu: recomandarea și `Review` rămân neschimbate.
+- În build:
+  - `/aparitii-tv/`: title 50, description 141, 5 carduri cu titluri reale, 5 VideoObject cu date reale și `hqdefault` la clipurile SD;
+  - `/video/`: 13 pagini, title 50–55, description 132–137;
+  - galeria: 4/2/2/5 clipuri pe rânduri, 13 VideoObject;
+  - 8 replay-uri cu dată, durată și `uploadDate` reale, title 52–58, description 133–148;
+  - articolul: title 54, description 137, `og:title` „Nelida și Iulian — Povestea noastră”, `og:image` 1200×630, `og:type` article;
+  - 0 `<img>` fără `alt` pe paginile modificate.
+- Toate cele 30 de thumbnail-uri YouTube din `og:image`, JSON-LD și facade răspund 200.
+- `npm run test:worker`: 9/9 (inclusiv `couple-upload`); dry-run 1945,89 KiB / gzip 437,50 KiB. În `wrangler dev`: 17 reguli de redirect valide; adresele vechi dau 301 direct, iar paginile și imaginile noi răspund 200.
+- `npm run check-links`: 56 OK și 22 de „fetch failed”, toate pe youtube.com (inclusiv placeholder-e din șabloane). Node `fetch` (undici) cade cu `UND_ERR_HEADERS_OVERFLOW` pe headerele mari ale YouTube, iar `curl` primește 200. E un fals pozitiv al scriptului, fără legătură cu modificările. Linkul fotografului pe Facebook a trecut.
+- Montajul în R2: `200`, `video/mp4`, 14.995.311 bytes, `Accept-Ranges` (cererile parțiale dau `206`), CORS `*`; `moov` stă înaintea datelor (`faststart`). În articol: `<video>` cu sursa din R2 și `preload="none"`. CSP-ul permite `media-src` de pe `media.florentinapanaofficial.ro`.
+- Nu există date GSC după modificări.
+
+### Riscuri / pași următori
+- De la Claudiu, pentru a completa pagina mirilor (`/comunitate/nelida-si-iulian/`, publicată fără recomandare) și pentru `/momente-cu-mirii/`:
+  - textul recenziei de pe Google;
+  - ora nunții (pentru evenimentul de pe `/momente-cu-mirii/`);
+  - dansul mirilor: filmarea nu există încă. Pe pagina lor, montajul din R2 intră în secțiunea „Album Foto”.
+- Alt-ul pozei l-am scris după ce Claudiu a trimis imaginea: „Nelida și Iulian îmbrățișați în ziua nunții, 3 octombrie 2026, cu voalul miresei luminat de soare. Foto: Alecs Apostu”. Apare și ca legendă în album.
+- `3b9KYuoTjBA` (live din 2 mai, 21:05) nu era în lista lui Claudiu. Rămâne pe site până confirmă.
+- Apariții TV: postul și emisiunea fiecărui clip, dacă le știe Claudiu.
+- După deploy: linkul articolului trecut prin Facebook Sharing Debugger (prima previzualizare), apoi `npm run seo:submit:sitemap` și verificarea Video în GSC peste 2–4 săptămâni.
+- `check-links`: falsul pozitiv YouTube nu e rezolvat aici (posibil fix: `node --max-http-header-size=65536`).
+- Comise și urcate pe `migrare-cloudflare` la cererea lui Claudiu. Ajung în producție doar după un PR spre `main` (deploy automat la merge).
+
+---
+
+## 📝 02 dec 2026 — Galerie video: manele reale la „Tineret”, piesele populare mutate la „Petrecere”
+
+### Obiectiv
+Claudiu a trimis clipurile pentru „muzică tineret / manele”: `i7L2W98R5a0` și `KEimXtkZb1M`, din playlistul YouTube `PLHj4yam5zkPY`. Cu asta se închide punctul rămas deschis pe 01 dec: `HQfVn98caic` și `7MQIWMj_W0g` apăreau la „Tineret – manele”, deși sunt piese populare.
+
+### Analiză
+- Date verificate pe 02 dec 2026 pe pagina YouTube a fiecărui clip (`datePublished`):
+  - `i7L2W98R5a0`: „Formatia Florentina Pana Cover Te ador iubire - Show Live - Manele”, 2026-08-10T00:52:31-07:00, 1:10;
+  - `KEimXtkZb1M`: „Formatii Nunta Pitesti - Florentina Pana - Cover Satalana / Merișani”, 2026-08-05T23:37:03-07:00, 0:58.
+  Ambele sunt publice, se pot încorpora, nu sunt Shorts și au thumbnail `maxresdefault`. Playlistul „Cover-uri Manele - Florentina Pană” conține exact aceste două clipuri și apărea deja pe site, în cardul „Tineret” din `youtubePlaylists.galerieVideo`.
+- `HQfVn98caic` („Viața mult m-a încercat”, 2017) și `7MQIWMj_W0g` („Joacă omule și cântă”, 2023) sunt cântece populare din repertoriul propriu al Florentinei Pană. Rămân pe site, pentru că sunt folosite în `tvAppearances`.
+
+### Modificări
+- `src/data/siteContent.json` (`videos`):
+  - în `tineret-manele` sunt acum `Manele live: cover Te ador iubire` (`i7L2W98R5a0`) și `Manele live: cover Satalana` (`KEimXtkZb1M`), cele mai noi primele, cu data reală de pe YouTube;
+  - `HQfVn98caic` și `7MQIWMj_W0g` au trecut la `petrecere`, ca `Populară: Viața mult m-a încercat` și `Populară: Joacă omule și cântă`. Descrierile inventate („show exploziv… manele”, „ritmuri orientale și manele de top”) au fost înlocuite cu descrieri fidele, după YouTube. Datele reale au rămas neschimbate;
+  - primul clip (cel din „În prim-plan” și din thumbnail-ul de pe `/cauti-formatie-nunta/`) și ordinea rândurilor din galerie au rămas neschimbate.
+- `public/_redirects`: 4 redirecturi 301 (cu și fără slash), de la `/video/tineret-moment-live-manele-hqfvn98caic/` și `/video/tineret-energie-si-atmosfera-7mqiwmj_w0g/` la paginile noi ale acelorași clipuri.
+- Titlurile au formatul „Gen: piesă” și 27–33 de caractere. Cu sufixul fix din `video/[slug].astro`, title-ul paginii are 52–58 de caractere, iar description-ul 134–140.
+
+### Validări
+- `npm run seo:audit` înainte de modificări: 60 pagini, sitemap 54 URL-uri, 0 FAIL / 0 WARN.
+- `npm test`: 112/112. Testul pentru redirecturile `/video/` acoperă și regulile noi: duc la pagini existente și nu ascund pagini generate.
+- `npm run seo:check`: build PASS, **62 pagini, sitemap 56 URL-uri, 0 FAIL / 0 WARN** (+2 pagini `/video/`).
+- În build, pe cele 4 pagini noi: title de 52–58 de caractere, description de 134–140, H1 și canonical corecte, `VideoObject` cu nume, descriere și `uploadDate` ISO cu fus orar. **Corectură:** thumbnail-ul `maxresdefault` l-am verificat doar la cele două clipuri de manele. La `HQfVn98caic` dă 404 (problemă mai veche, rezolvată în intrarea următoare). Paginile vechi lipsesc din build și din sitemap.
+- Galeria: rândul „Tineret-Manele” are cele 2 clipuri noi, rândul „Petrecere” are 5, iar ItemList-ul conține 10 VideoObject. Toate cele 43 de `<img>` au `alt`.
+- `npm run test:worker`: 9/9 în workerd, dry-run 1943,78 KiB / gzip 437,11 KiB.
+- Verificare separată în `wrangler dev`: 15 reguli de redirect valide; cele 4 adrese vechi dau 301 direct spre paginile noi, iar paginile noi răspund 200.
+- `git diff --check`: PASS.
+- `seo-analyzer.js` (exportul GSC din `seo-data.json`) semnalează o oportunitate, nu un rezultat obținut: „muzica nunta live” → `/galerie-video`, 210 afișări, CTR 2,38%, poziția 12,3. Nu există date GSC de după modificare.
+
+### Riscuri / pași următori
+- După deploy: `npm run seo:submit:sitemap`, apoi verificarea celor 4 URL-uri noi în raportul Video din GSC, peste 2–4 săptămâni.
+- Meta description-ul generic din `video/[slug].astro` spune „moment live” la orice clip, inclusiv la cele două piese populare, deși nu e confirmat că sunt înregistrări live. Șablonul a rămas neschimbat.
+- `tvAppearances`: rezolvat în intrarea următoare (Claudiu a trimis lista reală a aparițiilor TV).
+- Comise și urcate pe `migrare-cloudflare` împreună cu intrarea următoare.
+
+---
+
 ## 📝 01 dec 2026 — Remedieri GSC: date video reale, dubluri eliminate, evenimente complete și „Citește și”
 
 ### Obiectiv

@@ -162,6 +162,10 @@ seo-agent/
 - JSON-LD trebuie să descrie fidel serviciile, ofertele și informațiile vizibile pe pagină. Nu inventa prețuri, ratinguri, disponibilitate sau alte date; nu promite afișarea de rich results.
 - Pentru servicii rezervate în funcție de data evenimentului, nu declara `Offer.availability` ca `InStock` generic dacă disponibilitatea nu este confirmată pentru datele respective. Omite proprietatea când starea nu poate fi verificată; folosește date exacte doar dacă există o sursă actualizată.
 - `VideoObject.uploadDate` este data reală de publicare a clipului (de pe YouTube), ISO 8601 cu oră și fus orar. În `siteContent.videos` fiecare `youtubeId` apare o singură dată; regulile sunt verificate de `scripts/site-videos.test.cjs`. Evenimentele private (nunți) nu primesc `offers`.
+- Thumbnail YouTube: `maxresdefault.jpg` există doar la clipurile încărcate la cel puțin 720p; altfel YouTube răspunde 404 cu un placeholder gri. La un clip nou, verifică cu `curl`. Dacă dă 404, adaugă în `siteContent.videos` `"thumbnailUrl": "https://img.youtube.com/vi/<id>/hqdefault.jpg"`. Paginile citesc thumbnail-ul prin `videoThumbnailUrl()` din `src/lib/video-thumbnail.ts`.
+- Apariții TV: fiecare clip din `tvAppearances` are o intrare în `siteContent.videos` (categoria `aparitii-tv`), de unde `/aparitii-tv/` ia titlul, descrierea, data și thumbnail-ul. Numele postului TV, al emisiunii sau anul se trec doar dacă sunt confirmate de Claudiu.
+- Replay-uri live (`src/data/liveReplays.json`): `startDate`, `uploadDate` și `durationSeconds` vin de pe YouTube (`startTimestamp`, `datePublished`, `lengthSeconds`). Data se afișează în ora României. Locul (`location`) se completează doar dacă e confirmat.
+- Articolele distribuite pe Facebook primesc în `blogPosts.json` un `ogImage` de 1200×630 (JPEG în `public/images/og-*.jpg`), mai ales când coperta e verticală. `og:title` este titlul articolului (prop `ogTitle` în `BaseLayout`), nu `<title>` scurtat. După publicare, linkul se reîmprospătează în Facebook Sharing Debugger.
 - `npm run seo:check` și `npm run seo:audit` validează output-ul tehnic local, nu poziții, trafic, CTR sau conversii. Nu raporta o îmbunătățire de ranking fără date comparative din Google Search Console.
 - Când evaluezi impactul SEO după publicare, notează intervalul și interogările/paginile comparate; revino la GSC după 2–4 săptămâni și separă rezultatele observate de ipoteze și oportunități.
 - În jurnal, consemnează limitele metadata, rezultatul exact al auditului, măsurătorile GSC disponibile și ce rămâne de verificat după publicare. Oportunitățile afișate de `seo-analyzer.js` sunt recomandări, nu rezultate deja obținute.
@@ -199,6 +203,10 @@ seo-agent/
 - Fișierele statice nu trec prin Worker: headerele lor vin din `dist/client/_headers`, generat de `scripts/cloudflare-headers.mjs` cu CSP-ul din `src/lib/csp.mjs`. Nu edita `_headers` în `dist/`; linia CSP trebuie să rămână sub 2000 de caractere.
 - Redirecturile statice (`/index.html`, `/index.php`, `/sitemap.xml` și paginile `/video/` eliminate, cu și fără slash final) sunt în `public/_redirects`; paginile vechi rămân redirecturi SSR 301 în `src/pages/`.
 - Cache-Control: `/_astro/*` = 1 an immutable, `/images/` = 1 an, `/videos/` = 7 zile, HTML = 60 s, `robots.txt`/sitemap = 1 zi.
+- Media mari (video peste limita de 25 MiB a fișierelor statice, montaje, MP3) stau în R2, în bucket-ul `audio-site`, servit la `https://media.florentinapanaofficial.ro/` (deja permis în CSP).
+  - Video-ul se reencodează întâi cu `ffmpeg` (H.264, `-movflags +faststart`).
+  - Se urcă sub o cheie nouă, fără să suprascrii obiecte existente: `npx wrangler r2 object put "audio-site/<cheie>" --file <fișier> --content-type video/mp4 --cache-control "public, max-age=604800" --remote`.
+  - În pagini, video-ul are `preload="none"`.
 - Codul de runtime (API, SSR, middleware) rulează în workerd: fără `fs`, `sharp` sau DOM; secretele se citesc din `process.env` (`nodejs_compat`), iar lucrul după răspuns se înregistrează cu `locals.cfContext.waitUntil`.
 - Secretele runtime se setează în Worker (`wrangler secret put` / `--secrets-file`), nu în Git. Variabilele de build stau în secretul GitHub `BUILD_ENV`.
 - NU elimina din `astro.config.mjs`: `session: false` (fără KV), `prerenderEnvironment: 'node'` (sharp/fs la build), `imageService: 'compile'`, `vite.build.cssTarget: 'esnext'` (altfel CSS-ul global se dublează în fiecare pagină).
@@ -226,6 +234,7 @@ seo-agent/
 | Dec 2026 | Migrare Railway → Cloudflare Workers: CSS global inlinat de două ori (target CSS diferit între Worker și prerender) | `vite.build.cssTarget: 'esnext'` în `astro.config.mjs` |
 | Dec 2026 | GSC: `/admin/` în sitemap, deși era blocat în `robots.txt` | Filtru sitemap pentru zonele din `robots.txt`; `seo-audit.mjs` verifică sitemap-ul |
 | Dec 2026 | GSC Video: `uploadDate` fără oră și fus orar, date diferite de YouTube, 4 clipuri dublate | Date reale de pe YouTube în ISO cu fus orar, dubluri eliminate cu 301 în `_redirects`, `site-videos.test.cjs` |
+| Dec 2026 | Thumbnail `maxresdefault` 404 la 4 clipuri SD (`og:image`, VideoObject, facade); apariții TV cu canale inventate; replay-uri live cu date și durate inventate | `thumbnailUrl` cu `hqdefault` și `videoThumbnailUrl()`; `tvAppearances` cu clipurile reale din `siteContent.videos`; `liveReplays.json` cu date reale de pe YouTube |
 
 ---
 
