@@ -7,14 +7,16 @@
 - `package.json` / `package-lock.json`: adăugat `@astrojs/sitemap@^3.7.7`.
 - `src/layouts/Layout.astro`: canonical implicit din `Astro.url.pathname` când pagina nu trimite `canonical` ca prop.
 
+Commit `05e605f` pe `main`: `public/robots.txt` cu `User-agent: *`, `Allow: /` și `Sitemap: https://revista.florentinapanaofficial.ro/sitemap-index.xml`.
+
 **Validări:**
-- `npm run build`: 4 pagini, `sitemap-index.xml` → `sitemap-0.xml` cu 4 URL-uri (`/` + 3 articole).
-- Canonical verificat în `dist/` pe toate cele 4 pagini.
-- Deploy: nu există verificare live încă; pagina trebuie re-verificată după deploy.
+- `npm run build`: 4 pagini; `dist/robots.txt` și `dist/sitemap-index.xml` prezente și corecte.
+- `sitemap-index.xml` → `sitemap-0.xml` cu 4 URL-uri (`/` + 3 articole). Live: 200, `application/xml`.
+- Canonical verificat în `dist/` pe toate paginile și live pe homepage.
+- Live `/robots.txt` la verificarea de după build: încă HTML-ul homepage-ului (deploy-ul pentru `05e605f` nu se propagase). Re-verificare necesară.
 
 **Rămas deschis:**
-- `public/robots.txt` NU există încă: instrumentul `edit` nu creează fișiere noi, iar conținutul nu l-am scris din PowerShell. Live, `/robots.txt` întoarce HTML-ul homepage-ului cu 200. Conținutul planificat: `User-agent: *`, `Allow: /`, `Sitemap: https://revista.florentinapanaofficial.ro/sitemap-index.xml`.
-- Live verificat după build: `/sitemap-index.xml` = 200, `application/xml`, referă `sitemap-0.xml`.
+- Re-verificare `https://revista.florentinapanaofficial.ro/robots.txt` după deploy: trebuie să afișeze `User-agent: *`, nu HTML.
 - Trimiterea sitemap-ului și verificarea proprietății în GSC, pentru subdomeniu.
 - Mesajul exact din GSC („Descoperită – neindexată”, „Crawlată – neindexată” etc.) nu a fost primit. Conținutul subțire (placeholder-e, 2 subiecte) poate fi o cauză reală.
 
